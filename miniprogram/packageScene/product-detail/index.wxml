@@ -1,0 +1,128 @@
+<view wx:if="{{product}}" class="detail">
+  <!-- 图集 -->
+  <swiper class="swiper" indicator-dots circular>
+    <swiper-item wx:for="{{product.images}}" wx:key="*this">
+      <image
+        class="swiper-img"
+        src="{{item}}"
+        mode="aspectFill"
+        data-url="{{item}}"
+        bindtap="previewImage"
+      />
+    </swiper-item>
+  </swiper>
+
+  <!-- 价格与标题 -->
+  <view class="card head">
+    <view class="price-row">
+      <block wx:if="{{approved}}">
+        <text class="big-price">¥{{priceText}}</text>
+      </block>
+      <view wx:else class="locked-price">
+        <text class="lock-dot"></text><text>批发价 · 认证后可见</text>
+      </view>
+      <text wx:if="{{product.status === 'presale'}}" class="tag tag-presale">预售</text>
+      <text wx:elif="{{isSoldOut}}" class="tag tag-out">售罄</text>
+      <text wx:else class="tag">现货</text>
+    </view>
+    <view class="name">{{product.name}}</view>
+    <view class="meta">款号 {{product.sku}}｜{{product.brand}}</view>
+    <view class="stock {{isSoldOut ? 'muted' : ''}}">{{stockText}}</view>
+  </view>
+
+  <!-- 卖点与面料 -->
+  <view class="card">
+    <view class="block-title">面料与卖点</view>
+    <view class="kv"><text>面料</text><text>{{product.material}}</text></view>
+    <view class="kv"><text>卖点</text><text>{{product.sellingPoint}}</text></view>
+    <view class="kv"><text>起批量</text><text>{{product.minOrder}} 件起</text></view>
+    <view wx:if="{{product.status === 'presale' && product.eta}}" class="kv">
+      <text>预计出货</text><text>{{product.eta}}（一周快反）</text>
+    </view>
+  </view>
+
+  <!-- 规格 -->
+  <view class="card">
+    <view class="block-title">颜色</view>
+    <view class="opt-row">
+      <view
+        wx:for="{{product.colors}}"
+        wx:key="*this"
+        class="opt {{colorIndex === index ? 'opt-active' : ''}}"
+        data-index="{{index}}"
+        bindtap="pickColor"
+      >{{item}}</view>
+    </view>
+    <view class="block-title">尺码</view>
+    <view class="opt-row">
+      <view
+        wx:for="{{product.sizes}}"
+        wx:key="*this"
+        class="opt {{sizeIndex === index ? 'opt-active' : ''}}"
+        data-index="{{index}}"
+        bindtap="pickSize"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 售后 -->
+  <view class="card">
+    <view class="block-title">售后政策</view>
+    <view class="after-sales">{{product.afterSales}}</view>
+  </view>
+
+  <view class="bottom-placeholder"></view>
+
+  <!-- 底部操作栏 -->
+  <view class="action-bar safe-bottom">
+    <view class="action-icon" bindtap="onToggleFav">
+      <text class="icon-star {{favored ? 'on' : ''}}">{{favored ? '★' : '☆'}}</text>
+      <text>收藏</text>
+    </view>
+    <button class="action-icon contact-btn" open-type="contact">
+      <text class="icon-star">☎</text><text>销售</text>
+    </button>
+    <button class="btn-primary add-btn" bindtap="onOpenPicker">
+      {{isSoldOut ? '已售罄' : '加入意向单'}}
+    </button>
+  </view>
+
+  <!-- 意向单规格弹层 -->
+  <view wx:if="{{showPicker}}" class="mask" bindtap="closePicker">
+    <view class="picker" catchtap="">
+      <view class="picker-head">
+        <text class="title">选择规格加入意向单</text>
+        <text class="close" bindtap="closePicker">×</text>
+      </view>
+      <view class="block-title">颜色</view>
+      <view class="opt-row">
+        <view
+          wx:for="{{product.colors}}"
+          wx:key="*this"
+          class="opt {{colorIndex === index ? 'opt-active' : ''}}"
+          data-index="{{index}}"
+          bindtap="pickColor"
+        >{{item}}</view>
+      </view>
+      <view class="block-title">尺码</view>
+      <view class="opt-row">
+        <view
+          wx:for="{{product.sizes}}"
+          wx:key="*this"
+          class="opt {{sizeIndex === index ? 'opt-active' : ''}}"
+          data-index="{{index}}"
+          bindtap="pickSize"
+        >{{item}}</view>
+      </view>
+      <view class="qty-row">
+        <text>数量（起批 {{product.minOrder}} 件）</text>
+        <view class="stepper">
+          <view class="step" data-step="-1" bindtap="changeQty">−</view>
+          <text class="qty-val">{{qty}}</text>
+          <view class="step" data-step="1" bindtap="changeQty">＋</view>
+        </view>
+      </view>
+      <button class="btn-primary confirm-btn" bindtap="confirmWish">确认加入</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,7 @@
+.fav-page { padding-bottom: 40rpx; }
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.grid product-card { width: 48%; }

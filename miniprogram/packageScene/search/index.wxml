@@ -1,0 +1,44 @@
+<view class="page search-page">
+  <view class="search-box">
+    <input
+      class="search-input"
+      placeholder="搜索款号 / 品类 / 面料"
+      value="{{keyword}}"
+      confirm-type="search"
+      bindinput="onInput"
+      bindconfirm="doSearch"
+    />
+    <view class="search-btn" bindtap="doSearch">搜索</view>
+  </view>
+
+  <!-- 搜索历史 -->
+  <view wx:if="{{!searched && history.length}}" class="history card">
+    <view class="history-head">
+      <text class="title">搜索历史</text>
+      <text class="clear" bindtap="clearHistory">清空</text>
+    </view>
+    <view class="history-tags">
+      <view
+        wx:for="{{history}}"
+        wx:key="*this"
+        class="history-tag"
+        data-kw="{{item}}"
+        bindtap="tapHistory"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 搜索结果 -->
+  <block wx:if="{{searched}}">
+    <view wx:if="{{result.length}}" class="grid">
+      <product-card
+        wx:for="{{result}}"
+        wx:key="_id"
+        product="{{item}}"
+        approved="{{approved}}"
+        bind:tap="goDetail"
+      />
+    </view>
+    <empty-state wx:elif="{{!loading}}" text="没有找到相关款式" />
+  </block>
+</view>

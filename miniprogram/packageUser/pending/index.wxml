@@ -1,0 +1,10 @@
+<view class="page pending">
+  <view class="state-card card">
+    <view class="state-icon">⏳</view>
+    <view class="state-title">资料审核中</view>
+    <view class="state-desc" wx:if="{{shopName}}">{{shopName}}</view>
+    <view class="state-desc">档口通常在 1 个工作日内完成审核，通过后即可查看批发价与真实库存。</view>
+    <button class="btn-primary refresh" bindtap="onRefresh">刷新审核状态</button>
+    <button class="btn-ghost home" bindtap="goHome">先去逛逛款式</button>
+  </view>
+</view>

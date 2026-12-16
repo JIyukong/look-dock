@@ -1,0 +1,146 @@
+/* app.wxss —— 全局样式与设计变量 */
+
+page {
+  /* 品牌走极简冷感，主色用近黑而非默认绿 */
+  --color-primary: #1a1a1a;
+  --color-accent: #8a7a5c;        /* 低饱和金，点缀用 */
+  --color-danger: #c0392b;
+  --color-warning: #b7791f;
+  --color-text: #1a1a1a;
+  --color-text-secondary: #969799;
+  --color-text-placeholder: #c0c0c0;
+  --color-bg: #f5f5f5;
+  --color-card: #ffffff;
+  --color-line: #ececec;
+  --font-sm: 22rpx;
+  --font-base: 28rpx;
+  --font-lg: 32rpx;
+  --font-xl: 40rpx;
+  --spacing: 24rpx;
+  --radius: 16rpx;
+
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: var(--font-base);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  box-sizing: border-box;
+}
+
+view, text, image, button, navigator, scroll-view {
+  box-sizing: border-box;
+}
+
+/* ---------- 通用容器 ---------- */
+.page {
+  min-height: 100vh;
+  padding: 24rpx;
+}
+
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius);
+  padding: var(--spacing);
+  margin-bottom: 20rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.flex-1 {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- 文字 ---------- */
+.title {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.subtitle {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+}
+.price {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ellipsis-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* ---------- 标签 ---------- */
+.tag {
+  display: inline-block;
+  padding: 4rpx 12rpx;
+  font-size: 20rpx;
+  border-radius: 8rpx;
+  background: #f2f2f2;
+  color: var(--color-text-secondary);
+  margin-right: 10rpx;
+}
+.tag-new { background: #eef3ff; color: #3b6bd8; }
+.tag-hot { background: #fdeeee; color: var(--color-danger); }
+.tag-presale { background: #fdf6ec; color: var(--color-warning); }
+.tag-out { background: #f2f2f2; color: var(--color-text-placeholder); }
+
+/* ---------- 按钮 ---------- */
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: 999rpx;
+  font-size: var(--font-base);
+}
+.btn-primary[disabled] {
+  background: #bdbdbd;
+  color: #fff;
+}
+.btn-ghost {
+  background: #fff;
+  color: var(--color-primary);
+  border: 1rpx solid var(--color-primary);
+  border-radius: 999rpx;
+}
+button::after {
+  border: none;
+}
+
+/* ---------- 骨架屏 ---------- */
+.skeleton-img {
+  background: linear-gradient(90deg, #eeeeee 25%, #f6f6f6 37%, #eeeeee 63%);
+  background-size: 400% 100%;
+  animation: skeleton-loading 1.4s ease infinite;
+  border-radius: 12rpx;
+}
+@keyframes skeleton-loading {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* ---------- 安全区 ---------- */
+.safe-bottom {
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---------- 列表加载 ---------- */
+.load-tip {
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-sm);
+  padding: 24rpx 0;
+}

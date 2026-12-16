@@ -1,0 +1,12 @@
+<view class="page fav-page">
+  <view wx:if="{{list.length}}" class="grid">
+    <product-card
+      wx:for="{{list}}"
+      wx:key="_id"
+      product="{{item}}"
+      approved="{{approved}}"
+      bind:tap="goDetail"
+    />
+  </view>
+  <empty-state wx:elif="{{loaded}}" text="还没有收藏款式" button-text="去逛逛" bind:action="goHome" />
+</view>

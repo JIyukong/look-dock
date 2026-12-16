@@ -1,0 +1,38 @@
+.price-tag {
+  width: 100%;
+}
+.price-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.price-val {
+  color: #c0392b;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+.price-locked {
+  display: flex;
+  align-items: center;
+  color: #969799;
+  font-size: 24rpx;
+}
+.lock-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #c0c0c0;
+  margin-right: 8rpx;
+}
+.min-order {
+  font-size: 20rpx;
+  color: #969799;
+}
+.stock-line {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #6b6b6b;
+}
+.stock-line.stock-out {
+  color: #c0c0c0;
+}

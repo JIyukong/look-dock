@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "档口看款",
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "product-card": "../../components/product-card/index",
+    "empty-state": "../../components/empty-state/index"
+  }
+}

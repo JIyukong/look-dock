@@ -1,0 +1,25 @@
+<view class="page wish-page">
+  <block wx:if="{{list.length}}">
+    <view class="list card">
+      <view wx:for="{{list}}" wx:key="wishId" class="wish-item">
+        <image class="thumb" src="{{item.cover}}" mode="aspectFill" />
+        <view class="flex-1 info">
+          <view class="name ellipsis">{{item.name}}</view>
+          <view class="sku ellipsis">款号 {{item.sku}}</view>
+          <view class="spec">{{item.color}} / {{item.size}} · 数量 {{item.qty}}（起批 {{item.minOrder}}）</view>
+        </view>
+        <view class="remove" data-id="{{item.wishId}}" bindtap="onRemove">删除</view>
+      </view>
+    </view>
+
+    <view class="clear-row" bindtap="onClear">清空意向单</view>
+
+    <view class="bottom-placeholder"></view>
+    <view class="bar safe-bottom">
+      <button class="btn-ghost bar-btn" bindtap="onCopy">复制清单</button>
+      <button class="btn-primary bar-btn" open-type="share">转发销售</button>
+    </view>
+  </block>
+
+  <empty-state wx:else text="意向单还是空的，去挑几款吧" button-text="去看款" bind:action="goHome" />
+</view>

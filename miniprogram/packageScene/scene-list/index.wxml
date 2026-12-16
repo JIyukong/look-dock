@@ -1,0 +1,18 @@
+<view class="page list-page">
+  <block wx:if="{{list.length}}">
+    <view class="grid">
+      <product-card
+        wx:for="{{list}}"
+        wx:key="_id"
+        product="{{item}}"
+        approved="{{approved}}"
+        bind:tap="goDetail"
+      />
+    </view>
+    <load-more loading="{{loading}}" has-more="{{hasMore}}" />
+  </block>
+
+  <view wx:elif="{{!loading}}" class="empty-wrap">
+    <empty-state text="该场景下暂无款式" button-text="回首页看看" bind:action="goHome" />
+  </view>
+</view>

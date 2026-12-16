@@ -1,0 +1,34 @@
+<view class="page register">
+  <view class="head-tip card">
+    <text class="tip-title">提交门店信息，审核通过后可见批发价与真实库存</text>
+    <text class="tip-desc">仅用于核验客户身份与开通看款权限，不会对外公开。</text>
+  </view>
+
+  <view class="form card">
+    <view class="form-item">
+      <text class="label">门店名称</text>
+      <input class="input" maxlength="60" placeholder="如：XX 社区女装店" data-field="shopName" bindinput="onInput" value="{{form.shopName}}" />
+    </view>
+    <view class="form-item">
+      <text class="label">联系人</text>
+      <input class="input" maxlength="30" placeholder="店主或采购称呼" data-field="contactName" bindinput="onInput" value="{{form.contactName}}" />
+    </view>
+    <view class="form-item column">
+      <text class="label">备注</text>
+      <textarea class="textarea" placeholder="主营风格、拿货量级等（选填）" maxlength="200" data-field="remark" bindinput="onInput" value="{{form.remark}}" />
+    </view>
+  </view>
+
+  <view class="agree-row" bindtap="toggleAgree">
+    <view class="checkbox {{agreed ? 'checked' : ''}}">{{agreed ? '✓' : ''}}</view>
+    <text class="agree-text">
+      我已阅读并同意
+      <navigator class="link" open-type="openPrivacyContract">《隐私保护指引》</navigator>
+      ，并同意将上述资料用于客户审核
+    </text>
+  </view>
+
+  <button class="btn-primary submit" bindtap="onSubmit" disabled="{{submitting}}">
+    {{submitting ? '提交中…' : '提交审核'}}
+  </button>
+</view>
