@@ -38,7 +38,7 @@ Page({
 
     try {
       const res = await productSrv.getProductList({ keyword, page: 1, size: 50 });
-      this.setData({ result: res.list || [], loading: false });
+      this.setData({ result: res.list || [], approved: !!res.approved, loading: false });
     } catch (err) {
       console.error('搜索失败：', err);
       this.setData({ loading: false });

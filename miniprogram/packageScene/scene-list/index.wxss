@@ -1,4 +1,7 @@
 .list-page { padding-bottom: 40rpx; }
+.period-tabs { display: flex; background: #ececec; border-radius: 999rpx; padding: 4rpx; margin-bottom: 20rpx; }
+.period-tab { flex: 1; text-align: center; padding: 12rpx 0; font-size: 24rpx; color: #777; border-radius: 999rpx; }
+.period-tab.active { background: #fff; color: #1a1a1a; font-weight: 600; }
 .grid {
   display: flex;
   flex-wrap: wrap;

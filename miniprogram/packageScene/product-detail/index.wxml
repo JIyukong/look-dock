@@ -22,19 +22,24 @@
         <text class="lock-dot"></text><text>批发价 · 认证后可见</text>
       </view>
       <text wx:if="{{product.status === 'presale'}}" class="tag tag-presale">预售</text>
-      <text wx:elif="{{isSoldOut}}" class="tag tag-out">售罄</text>
+      <text wx:elif="{{approved && product.incoming > 0 && product.stockLevel === 'empty'}}" class="tag tag-presale">待入库</text>
+      <text wx:elif="{{isSoldOut}}" class="tag tag-out">暂时缺货</text>
       <text wx:else class="tag">现货</text>
     </view>
     <view class="name">{{product.name}}</view>
-    <view class="meta">款号 {{product.sku}}｜{{product.brand}}</view>
+    <view class="meta">款号 {{product.sku}}｜{{product.brand}}｜{{product.categoryName}}</view>
     <view class="stock {{isSoldOut ? 'muted' : ''}}">{{stockText}}</view>
+    <view wx:if="{{product.newTagShort || product.rankList.length}}" class="detail-badges">
+      <text wx:if="{{product.newTagShort}}" class="tag tag-new">{{product.newTagText}}</text>
+      <text wx:for="{{product.rankList}}" wx:key="period" class="tag tag-hot">{{item.text}}</text>
+    </view>
   </view>
 
   <!-- 卖点与面料 -->
   <view class="card">
     <view class="block-title">面料与卖点</view>
-    <view class="kv"><text>面料</text><text>{{product.material}}</text></view>
-    <view class="kv"><text>卖点</text><text>{{product.sellingPoint}}</text></view>
+    <view class="kv"><text>面料</text><text>{{product.material || '详见实物吊牌'}}</text></view>
+    <view class="kv"><text>卖点</text><text>{{product.sellingPoint || '款式细节以实物为准'}}</text></view>
     <view class="kv"><text>起批量</text><text>{{product.minOrder}} 件起</text></view>
     <view wx:if="{{product.status === 'presale' && product.eta}}" class="kv">
       <text>预计出货</text><text>{{product.eta}}（一周快反）</text>
@@ -83,7 +88,7 @@
       <text class="icon-star">☎</text><text>销售</text>
     </button>
     <button class="btn-primary add-btn" bindtap="onOpenPicker">
-      {{isSoldOut ? '已售罄' : '加入意向单'}}
+      {{isSoldOut ? '暂时缺货' : (product.stockLevel === 'empty' ? '先报意向单' : '加入意向单')}}
     </button>
   </view>
 

@@ -1,4 +1,7 @@
 <view class="page wish-page">
+  <view wx:if="{{readOnly}}" class="share-tip">
+    {{phoneMasked || '店主'}} 分享的报货清单；价格、库存与排期请与销售确认。
+  </view>
   <block wx:if="{{list.length}}">
     <view class="list card">
       <view wx:for="{{list}}" wx:key="wishId" class="wish-item">
@@ -8,11 +11,11 @@
           <view class="sku ellipsis">款号 {{item.sku}}</view>
           <view class="spec">{{item.color}} / {{item.size}} · 数量 {{item.qty}}（起批 {{item.minOrder}}）</view>
         </view>
-        <view class="remove" data-id="{{item.wishId}}" bindtap="onRemove">删除</view>
+        <view wx:if="{{!readOnly}}" class="remove" data-id="{{item.wishId}}" bindtap="onRemove">删除</view>
       </view>
     </view>
 
-    <view class="clear-row" bindtap="onClear">清空意向单</view>
+    <view wx:if="{{!readOnly}}" class="clear-row" bindtap="onClear">清空意向单</view>
 
     <view class="bottom-placeholder"></view>
     <view class="bar safe-bottom">

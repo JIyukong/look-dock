@@ -49,7 +49,7 @@ Page({
         size: this.data.size
       });
       const merged = this.data.page === 1 ? res.list : this.data.list.concat(res.list || []);
-      this.setData({ list: merged, hasMore: res.hasMore, loading: false });
+      this.setData({ list: merged, hasMore: res.hasMore, approved: !!res.approved, loading: false });
     } catch (err) {
       console.error('商品列表加载失败：', err);
       this.setData({ loading: false });

@@ -29,18 +29,25 @@ Page({
   async loadDetail() {
     try {
       const product = await productSrv.getProductDetail(this.data.id);
-      const app = getApp();
-      const approved = app.isApproved();
-      // 售罄优先看状态；云端未审核已删真实 stock，改用 stockLevel
+      const approved = !!product.viewerApproved;
+      // 预售或已确认待入库时，零库存只表示现货为 0；不虚构到货日期。
+      const noStock = product.stockLevel
+        ? product.stockLevel === 'empty'
+        : Math.max(0, Number(product.stock) || 0) <= 0;
+      const hasIncoming = approved && Number(product.incoming) > 0;
       const isSoldOut = product.status === PRODUCT_STATUS.SOLD_OUT
-        || (approved ? Number(product.stock) <= 0 : product.stockLevel === 'empty');
-      const priceText = approved ? fenToYuan(product.priceFen) : '';
-      const levelText = { enough: '库存充足', tight: '库存紧张', empty: '已售罄' };
+        || (product.status !== PRODUCT_STATUS.PRESALE && noStock && !hasIncoming);
+      const priceText = approved && product.priceFen > 0 ? fenToYuan(product.priceFen) : '';
+      const levelText = { enough: '库存充足', tight: '库存紧张', empty: '暂时缺货' };
       let stockText;
-      if (isSoldOut) {
-        stockText = '已售罄';
+      if (approved && noStock && product.incoming > 0) {
+        stockText = `现货 0 件；待入库 ${product.incoming} 件，可先报意向，到货时间咨询销售`;
+      } else if (isSoldOut) {
+        stockText = '暂时缺货，可联系销售确认到货';
+      } else if (product.status === PRODUCT_STATUS.PRESALE && noStock) {
+        stockText = approved ? '预售排期中，可先报意向；预计出货时间咨询销售' : '预售 / 排期中，出货信息审核后可见';
       } else if (approved) {
-        stockText = `剩余库存 ${product.stock} 件`;
+        stockText = `可售库存 ${product.stock} 件`;
       } else if (product.stockLevel) {
         stockText = levelText[product.stockLevel] || '库存充足';
       } else {
@@ -80,19 +87,19 @@ Page({
 
   // 点击加意向单：未审核先引导认证
   onOpenPicker() {
-    if (this.data.isSoldOut) {
-      wx.showToast({ title: '该款已售罄', icon: 'none' });
-      return;
-    }
     if (!this.data.approved) {
       wx.showModal({
-        title: '认证后可加意向单',
-        content: '完成门店信息提交并通过审核后，即可选款生成报货清单转发销售。',
-        confirmText: '去认证',
+        title: '审核后可加意向单',
+        content: '提交手机号申请并通过审核后，即可选款生成报货清单转发销售。',
+        confirmText: '去申请',
         success: (r) => {
           if (r.confirm) wx.navigateTo({ url: '/packageUser/register/index' });
         }
       });
+      return;
+    }
+    if (this.data.isSoldOut) {
+      wx.showToast({ title: '暂时缺货，可联系销售确认到货', icon: 'none' });
       return;
     }
     this.setData({ showPicker: true });
@@ -133,7 +140,7 @@ Page({
         }
       });
     } catch (err) {
-      wx.showToast({ title: '加入失败', icon: 'none' });
+      wx.showToast({ title: err.message || '加入失败', icon: 'none' });
     }
   },
 

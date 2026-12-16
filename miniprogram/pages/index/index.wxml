@@ -33,10 +33,21 @@
     </view>
   </view>
 
-  <!-- 本周精选 -->
-  <view class="section-head">
-    <text class="title">本周精选</text>
-    <text class="subtitle">爆款好卖 · 实时库存</text>
+  <!-- 真实热销名次：不展示销量件数 -->
+  <view class="section-head hot-head">
+    <view>
+      <text class="title">热销榜</text>
+      <text class="subtitle">只显示名次，不公开销量</text>
+    </view>
+    <view class="period-tabs">
+      <view
+        wx:for="{{periods}}"
+        wx:key="key"
+        class="period-tab {{activePeriod === item.key ? 'active' : ''}}"
+        data-period="{{item.key}}"
+        bindtap="switchPeriod"
+      >{{item.name}}</view>
+    </view>
   </view>
 
   <view wx:if="{{loading}}" class="pick-grid">

@@ -14,12 +14,10 @@ const BRANDS = [
   { code: 'apecta', name: 'apecta', desc: '韩系冷感 · 极简剪裁' }
 ];
 
-// 品类（可按实际台账扩充，建议与数据库 category 字段对齐）
+// 首期只放已导入真实商品的品类；后续按款号明细的“类别”原值扩充。
 const CATEGORIES = [
-  { code: 'knit', name: '毛衫针织' },
-  { code: 'down', name: '羽绒棉服' },
-  { code: 'pants', name: '休闲裤' },
-  { code: 'jeans', name: '牛仔裤' }
+  { code: '牛仔裤', name: '牛仔裤' },
+  { code: '毛衣/针织', name: '毛衣/针织' }
 ];
 
 module.exports = {

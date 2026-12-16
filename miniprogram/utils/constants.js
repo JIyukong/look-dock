@@ -10,9 +10,9 @@ const SCENE = {
 
 const SCENE_META = {
   new: { title: '新款速递', desc: '按上新日期，每周新款第一时间看', tag: 'NEW' },
-  hot: { title: '爆款榜', desc: '店主都在拿的好卖款', tag: 'HOT' },
-  stock: { title: '库存捡漏', desc: '剩余库存实时看，手慢无', tag: '捡漏' },
-  reorder: { title: '翻单预告', desc: '预售报单，一周快反出货', tag: '翻单' }
+  hot: { title: '热销榜', desc: '只看真实名次，不公开销量件数', tag: 'HOT' },
+  stock: { title: '现货库存', desc: '按可售库存排序，补货捡漏', tag: '库存' },
+  reorder: { title: '到货 / 翻单', desc: '预售或有待入库的款式', tag: '翻单' }
 };
 
 // 客户审核状态

@@ -2,9 +2,10 @@
   <!-- 客户状态卡 -->
   <view class="status-card" bindtap="onStatusTap">
     <view class="status-left">
-      <view class="avatar"></view>
+      <image wx:if="{{customer.avatarUrl}}" class="avatar" src="{{customer.avatarUrl}}" mode="aspectFill" />
+      <view wx:else class="avatar"></view>
       <view class="status-info">
-        <text class="shop-name">{{customer.shopName || '未认证访客'}}</text>
+        <text class="shop-name">{{customer.phoneMasked || '未申请看价权限'}}</text>
         <text class="status-text">{{statusText}}{{approved ? ' · 可看价格与库存' : ''}}</text>
       </view>
     </view>
@@ -39,6 +40,6 @@
 
   <view class="tip card">
     <text class="tip-title">认证后可见</text>
-    <text class="tip-desc">批发价、真实库存件数、翻单出货日；提交门店信息后由档口审核开通。</text>
+    <text class="tip-desc">批发价、真实可售库存和到货信息；提交手机号后由档口审核开通。</text>
   </view>
 </view>

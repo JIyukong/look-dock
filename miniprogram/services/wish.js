@@ -88,11 +88,20 @@ async function clear() {
   }
 }
 
-// 生成转发给销售的报货清单文本（一键转发/复制两用）
-function buildShareText(list, shopName) {
+async function createShare() {
+  if (!isCloudReady) return { shareId: '', phoneMasked: '' };
+  return callCloud('wish', { action: 'createShare' });
+}
+
+async function getShared(shareId) {
+  return callCloud('wish', { action: 'getShared', shareId });
+}
+
+// 生成发给销售的报货清单文本（复制/分享页共用）
+function buildShareText(list, phoneMasked) {
   if (!list || !list.length) return '';
   const lines = [];
-  lines.push(`【报货清单】${shopName || '店主'}`);
+  lines.push(`【报货清单】${phoneMasked || '店主'}`);
   list.forEach((it, idx) => {
     lines.push(
       `${idx + 1}. 款号 ${it.sku}｜${it.name}｜${it.color}/${it.size}｜数量 ${it.qty}（起批 ${it.minOrder} 件）`
@@ -107,5 +116,7 @@ module.exports = {
   removeItem,
   list,
   clear,
+  createShare,
+  getShared,
   buildShareText
 };

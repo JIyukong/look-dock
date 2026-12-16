@@ -1,4 +1,14 @@
 <view class="page list-page">
+  <view wx:if="{{scene === 'hot'}}" class="period-tabs">
+    <view
+      wx:for="{{periods}}"
+      wx:key="key"
+      class="period-tab {{period === item.key ? 'active' : ''}}"
+      data-period="{{item.key}}"
+      bindtap="switchPeriod"
+    >{{item.name}}</view>
+  </view>
+
   <block wx:if="{{list.length}}">
     <view class="grid">
       <product-card

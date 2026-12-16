@@ -1,34 +1,19 @@
-// 云函数 favorite：收藏切换 / 判断 / 列表（列表同样按审核状态裁剪敏感字段）
+// 收藏：每个微信用户一条文档；商品输出复用 product-view 白名单。
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
+const { decorate, withFreshImageUrls } = require('./product-view.js');
 
 const FAV = 'favorites';
 const PRODUCTS = 'products';
 const CUSTOMERS = 'customers';
 
-function toStockLevel(stock) {
-  const n = Number(stock) || 0;
-  if (n <= 0) return 'empty';
-  if (n <= 20) return 'tight';
-  return 'enough';
-}
-function sanitize(product, approved) {
-  if (!product || approved) return product;
-  const out = { ...product };
-  delete out.priceFen;
-  delete out.marketFen;
-  delete out.eta;
-  out.stockLevel = toStockLevel(out.stock);
-  delete out.stock;
-  return out;
-}
-
 async function getDoc(openid) {
   const res = await db.collection(FAV).where({ openid }).limit(1).get();
   return res.data[0] || null;
 }
+
 async function isApproved(openid) {
   const res = await db.collection(CUSTOMERS).where({ openid }).limit(1).get();
   return !!res.data[0] && res.data[0].status === 'approved';
@@ -36,18 +21,18 @@ async function isApproved(openid) {
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
-  // 硬守卫：无微信上下文直接拒绝，避免查询报错与写入 openid 为空的脏文档
   if (!OPENID) return { code: 4011, message: '缺少微信登录上下文，请在小程序端调用' };
   const approved = await isApproved(OPENID);
   const doc = await getDoc(OPENID);
   let ids = (doc && doc.productIds) || [];
 
   if (event.action === 'toggle') {
-    const pid = event.productId;
+    const pid = String(event.productId || '');
+    if (!pid) return { code: 4001, message: '缺少商品 ID' };
     if (ids.includes(pid)) ids = ids.filter((id) => id !== pid);
     else ids = [pid, ...ids];
-    if (doc) await db.collection(FAV).doc(doc._id).update({ data: productIds(ids) });
-    else await db.collection(FAV).add({ data: { openid: OPENID, productIds: ids, createdAt: db.serverDate() } });
+    if (doc) await db.collection(FAV).doc(doc._id).update({ data: { productIds: ids, updatedAt: db.serverDate() } });
+    else await db.collection(FAV).add({ data: { openid: OPENID, productIds: ids, createdAt: db.serverDate(), updatedAt: db.serverDate() } });
     return { code: 0, data: { favored: ids.includes(pid), ids } };
   }
 
@@ -57,17 +42,13 @@ exports.main = async (event) => {
 
   if (event.action === 'list') {
     if (!ids.length) return { code: 0, data: [] };
-    const res = await db.collection(PRODUCTS).where({ _id: _.in(ids) }).get();
-    // 按收藏顺序排列
+    const res = await db.collection(PRODUCTS).where({ _id: _.in(ids), visible: _.neq(false) }).get();
     const map = {};
-    res.data.forEach((p) => { map[p._id] = sanitize(p, approved); });
+    res.data.forEach((product) => { map[product._id] = decorate(product, approved); });
     const ordered = ids.map((id) => map[id]).filter(Boolean);
+    await withFreshImageUrls(cloud, ordered, false);
     return { code: 0, data: ordered };
   }
 
   return { code: 4004, message: `未知 action: ${event.action}` };
 };
-
-function productIds(ids) {
-  return { productIds: ids, updatedAt: db.serverDate() };
-}

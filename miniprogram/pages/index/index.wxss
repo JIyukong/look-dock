@@ -64,6 +64,10 @@
   margin: 16rpx 4rpx 20rpx;
 }
 .section-head .subtitle { margin-left: 16rpx; }
+.hot-head { justify-content: space-between; align-items: center; }
+.period-tabs { display: flex; background: #ececec; border-radius: 999rpx; padding: 4rpx; }
+.period-tab { padding: 8rpx 18rpx; font-size: 22rpx; color: #777; border-radius: 999rpx; }
+.period-tab.active { background: #fff; color: #1a1a1a; font-weight: 600; }
 
 .pick-grid {
   display: flex;

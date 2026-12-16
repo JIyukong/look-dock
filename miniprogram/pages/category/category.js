@@ -17,7 +17,7 @@ Page({
     const category = e.currentTarget.dataset.code;
     const brand = this.data.activeBrand === 'all' ? '' : this.data.activeBrand;
     wx.navigateTo({
-      url: `/packageScene/product-list/index?brand=${brand}&category=${category}`
+      url: `/packageScene/product-list/index?brand=${brand}&category=${encodeURIComponent(category)}`
     });
   },
 

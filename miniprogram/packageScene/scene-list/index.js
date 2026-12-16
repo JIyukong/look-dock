@@ -6,6 +6,12 @@ Page({
   data: {
     scene: '',
     brand: '',
+    period: 'd7',
+    periods: [
+      { key: 'd7', name: '近7天' },
+      { key: 'd15', name: '近15天' },
+      { key: 'd30', name: '近30天' }
+    ],
     title: '',
     list: [],
     page: 1,
@@ -18,9 +24,10 @@ Page({
   onLoad(options) {
     const scene = options.scene || 'new';
     const brand = options.brand || '';
+    const period = options.period || 'd7';
     const meta = SCENE_META[scene] || SCENE_META.new;
     wx.setNavigationBarTitle({ title: meta.title });
-    this.setData({ scene, brand, title: meta.title, approved: getApp().isApproved() });
+    this.setData({ scene, brand, period, title: meta.title, approved: getApp().isApproved() });
     this.loadFirst();
   },
 
@@ -40,6 +47,7 @@ Page({
       const res = await productSrv.getSceneList({
         scene: this.data.scene,
         brand: this.data.brand,
+        period: this.data.period,
         page: this.data.page,
         size: this.data.size
       });
@@ -47,6 +55,7 @@ Page({
       this.setData({
         list: merged,
         hasMore: res.hasMore,
+        approved: !!res.approved,
         loading: false
       });
     } catch (err) {
@@ -54,6 +63,12 @@ Page({
       this.setData({ loading: false });
       wx.showToast({ title: '加载失败', icon: 'none' });
     }
+  },
+
+  switchPeriod(e) {
+    const period = e.currentTarget.dataset.period;
+    if (!period || period === this.data.period) return;
+    this.setData({ period }, () => this.loadFirst());
   },
 
   onReachBottom() {

@@ -6,7 +6,7 @@ App({
   globalData: {
     cloudReady: isCloudReady, // 云环境是否已配置（未配置时页面走 mock，不白屏）
     openid: '',
-    customerInfo: null // { status: pending/approved/rejected/banned, shopName, ... }
+    customerInfo: null // { status, phoneMasked, phoneVerified, avatarUrl, ... }
   },
 
   onLaunch() {
