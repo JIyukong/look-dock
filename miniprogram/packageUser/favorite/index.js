@@ -9,13 +9,14 @@ Page({
   },
 
   onShow() {
-    this.setData({ approved: getApp().isApproved() });
-    this.load();
+    this.loadAll();
   },
 
-  async load() {
+  async loadAll() {
+    const info = await getApp().refreshCustomer().catch(() => null);
+    const approved = info ? info.status === 'approved' : getApp().isApproved();
     const list = await favoriteSrv.list().catch(() => []);
-    this.setData({ list: list || [], loaded: true });
+    this.setData({ approved, list: list || [], loaded: true });
   },
 
   goDetail(e) {

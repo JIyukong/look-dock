@@ -38,6 +38,17 @@ test('本地兜底热销榜可按 d7/d15/d30 真实名次排序，不引用未�
   }
 });
 
+test('本地兜底新款和翻单场景不把旧款或普通在售款误放入口', async () => {
+  const fresh = await productService.getSceneList({ scene: 'new', page: 1, size: 10 });
+  assert.deepEqual(fresh.list, []);
+
+  const reorder = await productService.getSceneList({ scene: 'reorder', page: 1, size: 10 });
+  assert.deepEqual(reorder.list, []);
+
+  const stock = await productService.getSceneList({ scene: 'stock', page: 1, size: 10 });
+  assert.deepEqual(stock.list.map((item) => item.sku), ['162K197054']);
+});
+
 test('本地兜底详情支持款号查询，未知款号明确报错', async () => {
   const detail = await productService.getProductDetail('162K197054');
   assert.equal(detail.sku, '162K197054');

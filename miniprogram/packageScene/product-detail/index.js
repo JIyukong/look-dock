@@ -23,7 +23,29 @@ Page({
 
   onLoad(options) {
     this.setData({ id: options.id || '' });
+    this._skipNextShowRefresh = true;
     this.loadDetail();
+  },
+
+  onShow() {
+    if (this._skipNextShowRefresh) {
+      this._skipNextShowRefresh = false;
+      return;
+    }
+    this.refreshApproval();
+  },
+
+  async refreshApproval() {
+    try {
+      const info = await getApp().refreshCustomer();
+      const approved = !!(info && info.status === 'approved');
+      if (approved === this.data.approved) return;
+      // 审核降级时立即移除旧商品视图，防止已下发的价格/库存继续停留在页面。
+      if (!approved) this.setData({ product: null, approved: false, priceText: '', stockText: '' });
+      await this.loadDetail();
+    } catch (err) {
+      console.error('详情页刷新审核状态失败：', err);
+    }
   },
 
   async loadDetail() {

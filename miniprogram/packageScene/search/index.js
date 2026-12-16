@@ -18,6 +18,27 @@ Page({
       history: wx.getStorageSync(HISTORY_KEY) || [],
       approved: getApp().isApproved()
     });
+    this._skipNextShowRefresh = true;
+  },
+
+  onShow() {
+    if (this._skipNextShowRefresh) {
+      this._skipNextShowRefresh = false;
+      return;
+    }
+    this.refreshApproval();
+  },
+
+  async refreshApproval() {
+    try {
+      const info = await getApp().refreshCustomer();
+      const approved = !!(info && info.status === 'approved');
+      if (approved === this.data.approved) return;
+      if (!approved) this.setData({ approved: false });
+      if (this.data.searched && this.data.keyword) await this.doSearch(this.data.keyword);
+    } catch (err) {
+      console.error('搜索页刷新审核状态失败：', err);
+    }
   },
 
   onInput(e) {

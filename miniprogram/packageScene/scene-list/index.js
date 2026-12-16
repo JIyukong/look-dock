@@ -28,11 +28,28 @@ Page({
     const meta = SCENE_META[scene] || SCENE_META.new;
     wx.setNavigationBarTitle({ title: meta.title });
     this.setData({ scene, brand, period, title: meta.title, approved: getApp().isApproved() });
+    this._skipNextShowRefresh = true;
     this.loadFirst();
   },
 
   onShow() {
-    this.setData({ approved: getApp().isApproved() });
+    if (this._skipNextShowRefresh) {
+      this._skipNextShowRefresh = false;
+      return;
+    }
+    this.refreshApproval();
+  },
+
+  async refreshApproval() {
+    try {
+      const info = await getApp().refreshCustomer();
+      const approved = !!(info && info.status === 'approved');
+      if (approved === this.data.approved) return;
+      if (!approved) this.setData({ approved: false });
+      await this.loadFirst();
+    } catch (err) {
+      console.error('刷新审核状态失败：', err);
+    }
   },
 
   async loadFirst() {
