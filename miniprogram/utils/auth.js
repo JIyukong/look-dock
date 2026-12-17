@@ -7,15 +7,12 @@ const OPENID_KEY = 'dk_openid';
 // 静默登录：wx.login 的 code 交云函数换 openid，前端不接触 session_key（规避 E-03）
 async function silentLogin() {
   const cached = wx.getStorageSync(OPENID_KEY);
-  if (cached) {
-    getApp().globalData.openid = cached;
-    return cached;
-  }
+  if (cached) return cached;
   const { code } = await wx.login();
   const data = await callCloud('login', { code });
   const openid = data.openid;
   wx.setStorageSync(OPENID_KEY, openid);
-  getApp().globalData.openid = openid;
+  // 不在此处同步 getApp()：App.onLaunch 执行期间实例可能尚未就绪。
   return openid;
 }
 

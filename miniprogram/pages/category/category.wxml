@@ -24,7 +24,7 @@
       data-code="{{item.code}}"
       bindtap="goList"
     >
-      <view class="cat-thumb"></view>
+      <view class="cat-thumb"><text class="cat-mark">{{item.mark}}</text></view>
       <text class="cat-name">{{item.name}}</text>
     </view>
   </view>

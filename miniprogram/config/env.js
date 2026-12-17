@@ -16,8 +16,8 @@ const BRANDS = [
 
 // 首期只放已导入真实商品的品类；后续按款号明细的“类别”原值扩充。
 const CATEGORIES = [
-  { code: '牛仔裤', name: '牛仔裤' },
-  { code: '毛衣/针织', name: '毛衣/针织' }
+  { code: '牛仔裤', name: '牛仔裤', mark: '牛' },
+  { code: '毛衣/针织', name: '毛衣/针织', mark: '针' }
 ];
 
 module.exports = {

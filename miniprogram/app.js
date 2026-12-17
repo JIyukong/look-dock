@@ -22,7 +22,9 @@ App({
       env: ENV_ID
     });
     // 静默登录（不阻塞首页渲染，登录结果异步写入 globalData）
-    auth.silentLogin().catch((err) => {
+    auth.silentLogin().then((openid) => {
+      this.globalData.openid = openid || '';
+    }).catch((err) => {
       console.error('静默登录失败：', err);
     });
   },

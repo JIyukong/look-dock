@@ -39,7 +39,7 @@
   border-radius: 0;
 }
 .menu-item:last-child { border-bottom: none; }
-.menu-btn { color: inherit; }
+.menu-btn { color: var(--color-text); font-weight: 400; }
 .menu-right { display: flex; align-items: center; }
 .arrow { color: #c0c0c0; font-size: 36rpx; }
 .badge {
