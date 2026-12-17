@@ -2,7 +2,7 @@
 const wishSrv = require('../../services/wish.js');
 const { CUSTOMER_STATUS } = require('../../utils/constants.js');
 
-// TODO(下午): 在小程序后台「订阅消息」申请模板后，替换为真实模板 ID
+// 尚未配置真实订阅模板；配置前只展示降级提示，不发起订阅授权。
 const SUBSCRIBE_TMPL_IDS = ['YOUR_TEMPLATE_ID'];
 
 const STATUS_TEXT = {
@@ -44,7 +44,10 @@ Page({
     const { customer } = this.data;
     if (!customer || customer.status === CUSTOMER_STATUS.REJECTED) {
       wx.navigateTo({ url: '/packageUser/register/index' });
-    } else if (customer.status === CUSTOMER_STATUS.PENDING) {
+    } else if (
+      customer.status === CUSTOMER_STATUS.PENDING
+      || customer.status === CUSTOMER_STATUS.BANNED
+    ) {
       wx.navigateTo({ url: '/packageUser/pending/index' });
     }
   },
@@ -67,7 +70,7 @@ Page({
     if (SUBSCRIBE_TMPL_IDS[0] === 'YOUR_TEMPLATE_ID') {
       wx.showModal({
         title: '订阅模板待配置',
-        content: '下午在小程序后台申请订阅消息模板后，把模板 ID 填入本页 SUBSCRIBE_TMPL_IDS 即可生效。',
+        content: '上新 / 翻单提醒尚未开通，可先联系销售或留意档口微信群。',
         showCancel: false
       });
       return;

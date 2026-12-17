@@ -32,6 +32,7 @@ cloudfunctions/ops/
 
 # 内部操作记录、预览二维码与临时文件
 docs/下午人工操作清单.md
+docs/真机验收基准.local.md
 .workbuddy/
 .tmp/
 tmp/

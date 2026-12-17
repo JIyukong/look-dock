@@ -36,7 +36,7 @@ function shareSignature(items) {
     productId: item.productId || '',
     sku: item.sku || '',
     name: item.name || '',
-    cover: item.cover || '',
+    // cover 可能是临时签名 URL，不参与业务内容比较；数据库应持久化 cloud:// fileID。
     brand: item.brand || '',
     color: item.color || '',
     size: item.size || '',

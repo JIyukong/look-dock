@@ -114,7 +114,7 @@ const sampleItem = {
 test.beforeEach(() => {
   state.openid = 'owner-openid';
   state.customer = { phone: '13800138000', status: 'approved' };
-  state.wishes = [{ _id: 'wish1', openid: 'owner-openid', items: [sampleItem] }];
+  state.wishes = [{ _id: 'wish1', openid: 'owner-openid', items: [structuredClone(sampleItem)] }];
   state.products = {
     p1: {
       _id: 'p1',
@@ -164,6 +164,12 @@ test('清单未变化时复用 shareId，清单变化后生成新快照', async 
   const repeated = await wish.main({ action: 'createShare' });
   assert.equal(repeated.code, 0);
   assert.equal(repeated.data.shareId, first.data.shareId);
+
+  // 临时签名封面变化不属于清单业务变化，不应使已发出的卡片失效。
+  state.wishes[0].items[0].cover = 'https://temp.example/resigned-cover.jpg';
+  const resigned = await wish.main({ action: 'createShare' });
+  assert.equal(resigned.code, 0);
+  assert.equal(resigned.data.shareId, first.data.shareId);
 
   state.wishes[0].items[0].qty = 3;
   const changed = await wish.main({ action: 'createShare' });

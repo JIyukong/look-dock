@@ -89,11 +89,11 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: 'welover / apecta 店主看款，新品热销实时掌握',
+      title: 'welover / apecta 店主看款，新品热销真实名次',
       path: '/pages/index/index'
     };
   },
   onShareTimeline() {
-    return { title: '店主看款，新品热销实时掌握' };
+    return { title: '店主看款，新品热销真实名次' };
   }
 });

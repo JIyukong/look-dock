@@ -4,7 +4,7 @@ const { CUSTOMER_STATUS } = require('../../utils/constants.js');
 const VIEW_COPY = {
   pending: {
     title: '资料审核中',
-    desc: '档口通常在 1 个工作日内完成审核，通过后即可查看批发价与真实库存。'
+    desc: '申请由档口人工核对，通过后即可查看批发价与真实库存；请稍后刷新本页。'
   },
   approved: {
     title: '审核已通过',
