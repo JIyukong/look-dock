@@ -12,7 +12,7 @@
 - 审核通过后，由云端返回批发价、可售库存、待入库和出货信息。
 - 近 7 / 15 / 30 天热销榜只显示名次，**不显示销量件数、销售额、成本或供应商**。
 - 注册仅需手机号，头像选填；不收集地址、门店名、联系人或备注。OpenID 仅用于账号识别。
-- 人工审核：本期在 CloudBase 控制台把客户 `status` 改为 `approved`，暂不开发管理后台。
+- 人工审核：可通过新增的 Web 管理后台处理；控制台直接改状态仅作为应急方式，不再是唯一入口。
 - 意向单分享：生成随机 `shareId` 快照，销售打开分享卡片可只读查看清单，也可复制文本；不含价格和完整手机号。
 
 > 公开仓库不包含 Excel、销售明细、客户资料、真实批发价、真实库存件数、原图、临时签名 URL 或云密钥。云端真实数据与本文档示例分离。
@@ -37,10 +37,13 @@ dangkou-miniprogram/
 │   ├── customer/
 │   ├── product/                 # 商品查询与字段白名单
 │   ├── favorite/                # 收藏，复用同一商品视图
-│   └── wish/                    # 意向单、库存校验、分享快照
-├── tests/                       # Node.js 内置测试运行器
+│   ├── wish/                    # 意向单、库存校验、分享快照
+│   └── admin/                   # Web 后台统一入口、权限、审计与乐观锁
+├── admin-web/                   # Vue 3 + Vite + TypeScript 响应式管理后台
+├── tests/                       # Node.js 内置测试运行器（小程序 + 后台）
 └── docs/
     ├── 数据库集合设计.md
+    ├── 管理后台开发文档.md       # 客户审核、商品维护、意向跟进、权限与审计
     ├── 真机验收清单.md           # 只能在真机 / 微信客户端完成的检查
     ├── 备案与发布人工操作清单.md
     ├── MVP交付与效果说明.md
@@ -68,7 +71,7 @@ dangkou-miniprogram/
 node --test tests/*.test.js
 ```
 
-当前 **25 项全部通过**，覆盖：
+当前 **40 项全部通过**：小程序 25 项、管理后台 15 项。小程序测试覆盖：
 
 - 游客字段白名单：价格、库存、到货、销量、销售额、成本、供应商不出现。
 - 审核通过视图：金额、非负库存、待入库和出货字段。
@@ -81,12 +84,15 @@ node --test tests/*.test.js
 - 意向单零库存 + 待入库分支、服务端快照不含价格/销量。
 - 分享快照随机 ID、只读打开、脱敏手机号、非法 ID 和清空后失效；清单未变化时复用链接，变化后生成新快照。
 
+后台另外覆盖：action 显式权限映射、金额与日期校验、长云存储 fileID 不被截断、分页与版本号、敏感字段白名单、审计差异、客户状态机、`reviewAction` / `auditAction` 路由字段隔离、operator 价格与 ETL 库存限制、商品真实差异过滤、可信异步 UID、乐观锁和工作台计数。
+
 全部业务 JS 另通过 ESLint `no-undef` 扫描。
 
 ## 已完成的云端验证
 
 - `login`、`product`、`customer`、`wish`、`favorite` 均已部署并确认 Active；`product` 的“未来上架日期不进入最近上新”补丁和 `wish` 的分享快照、临时封面不参与分享签名修复均已部署。
-- 四个集合均为 `ADMINONLY`，客户端不能绕过云函数直接读取客户手机号或商品内部字段。
+- `admin` 云函数已部署并确认 Active，最新版包含长 fileID 校验修复；Web 登录身份取自 CloudBase 可信 UID，再匹配 `admin_users` 的角色和状态。
+- 原有 `products`、`customers`、`wish_list`、`favorites` 与新增 `admin_users`、`admin_audit_logs`、`inquiry_followups`、`wish_shares`、`sync_batches` 均为 `ADMINONLY`，客户端不能绕过云函数直接读取客户手机号、审计或商品内部字段。
 - 游客调用 d7 / d15 / d30 榜单均返回正确名次和排序；`new` 为空，符合两款均为超过 15 天旧款的事实。
 - 现货场景和待入库场景分别只返回对应真实商品；旧的 3 条虚构种子商品已设置 `visible=false`，未物理删除。
 - 商品详情全部图片可通过云函数换取临时 URL；数据库只持久化 `cloud://` fileID，不保存过期签名链接。
@@ -106,14 +112,40 @@ node --test tests/*.test.js
 
 开发者工具已登录，CodeBuddy 授权与 skill 版本检查正常。2026-12-17 已通过 `create_preview_qrcode` 完成整包预览构建（主包与两个分包合计约 90 KB），本轮修改的 WXML / WXSS 编译也成功。模拟器自动截图与运行时通道仍出现 `waitForAutomatorReady timeout`，因此不能声称最新视觉、点击交互或真机能力已验收；预览二维码仅用于开发成员扫码，不等于体验版上传、提审或发布。
 
+## 管理后台
+
+后台入口包括工作台、客户审核、商品维护、意向跟进、同步批次、操作审计和管理员管理。角色固定为 `owner`、`sales`、`operator`；未登记 action 默认拒绝，未登录或非启用管理员不能调用管理接口。
+
+本地运行：
+
+```bash
+cd admin-web
+npm ci
+cp .env.example .env.local
+# 在 .env.local 填入完整环境 ID、地域和 publishable key；不要填 SecretId / SecretKey
+npm run dev
+```
+
+生产构建与类型检查：
+
+```bash
+npm --prefix admin-web run type-check
+npm --prefix admin-web run build
+npm --prefix admin-web run preview
+```
+
+`publishable key` 只放在被 Git 忽略的 `admin-web/.env.local`。首个 owner 账号通过 CloudBase 用户管理创建，再把可信 UID 受控绑定到 `admin_users`；后台不开放自助注册，也不在浏览器保存角色。新增 sales / operator 同样走受控初始化。
+
+截至 2026-12-17，云函数已部署，Web 已通过生产包本地登录和核心只读 / 商品保存回归，**静态托管尚未正式发布**。真实客户审核、意向跟进、sales / operator 越权、历史分享撤销和图片本地上传仍有明确验收缺口，详见 [`docs/管理后台开发文档.md`](docs/管理后台开发文档.md) 第 15 节。
+
 ## 人工审核操作
 
 1. 让店主在小程序注册并提交手机号。
-2. 在 CloudBase 控制台打开 `customers`，按脱敏手机号或 `openid` 找到记录。
-3. 核对后把 `status` 从 `pending` 改为 `approved`；拒绝用 `rejected`，停用用 `banned`。
+2. 管理员登录 Web 后台，在“客户审核”按手机号找到记录并核对；列表默认只显示脱敏号码。
+3. 确认后点“通过”；拒绝用“驳回”。停用 / 恢复仅 owner 可操作，查看完整手机号会写审计。
 4. 店主重新进入页面或在审核页点“刷新状态”。
 
-不要把 OpenID、完整手机号或管理端密钥写入前端、GitHub 或分享文案。
+控制台直接修改 `customers.status` 只作为后台不可用时的应急方式。不要把 OpenID、完整手机号、管理员 UID 或管理端密钥写入前端、GitHub 或分享文案。
 
 ## 数据口径
 
@@ -137,5 +169,5 @@ node --test tests/*.test.js
 
 - 完整 544 款 ETL 与库存定时同步、失败告警。
 - 手机号白名单自动审核（当前明确暂缓）。
-- 管理端审核工作台、翻单日历、订阅消息真实模板。
+- 管理端 M2 历史分享撤销、真实客户 / 意向单端到端验收、翻单日历和订阅消息真实模板。
 - apecta 真实商品与素材扩充。

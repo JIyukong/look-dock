@@ -37,6 +37,13 @@
       "runtime": "Nodejs18.15",
       "timeout": 10,
       "memorySize": 256
+    },
+    {
+      "name": "admin",
+      "handler": "index.main",
+      "runtime": "Nodejs18.15",
+      "timeout": 15,
+      "memorySize": 512
     }
   ],
   "$schema": "https://framework-1258016615.tcloudbaseapp.com/schema/latest.json"
