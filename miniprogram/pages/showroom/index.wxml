@@ -1,0 +1,199 @@
+<template name="cards">
+  <view class="grid">
+    <view class="card" wx:for="{{list}}" wx:key="sku">
+      <view bindtap="detail" data-id="{{item.sku}}">
+        <view wx:if="{{item.missing}}" class="tile retry-image" catchtap="retryImages" aria-role="button">图片未加载，点此重试</view><image wx:else binderror="imageFailed" data-sku="{{item.sku}}" data-url="{{item.images[0]}}" data-index="0" class="tile" src="{{item.images[0]}}" mode="aspectFill" lazy-load/>
+        <view class="info"><view class="bold">{{item.sku}}</view>¥{{item.price}}
+          <view class="between"><view><text class="dot" wx:for="{{item.colors}}" wx:key="color" style="background:{{item.hex}}"></text></view>{{item.status}}</view>
+        </view>
+      </view>
+      <view class="heart" bindtap="favorite" data-kind="item" data-id="{{item.sku}}">{{item.liked?'♥':'♡'}}</view>
+    </view>
+  </view>
+</template>
+<template name="album">
+  <view wx:for="{{list}}" wx:key="id" wx:for-item="look">
+    <view class="number">LOOK {{look.no}}</view>
+    <view class="spread {{look.photos.length===3?'triptych':''}}" bindtap="choose" data-look="{{look.id}}">
+      <image mode="aspectFill" src="{{look.photos[0]}}" lazy-load/>
+      <image wx:if="{{look.photos.length===2}}" mode="aspectFill" src="{{look.photos[1]}}" lazy-load/>
+      <view wx:elif="{{look.photos.length===3}}" class="detail-stack">
+        <image mode="aspectFill" src="{{look.photos[1]}}" lazy-load/>
+        <image mode="aspectFill" src="{{look.photos[2]}}" lazy-load/>
+      </view>
+    </view>
+    <view class="strip">
+      <image wx:for="{{look.items}}" wx:key="sku" mode="aspectFill" src="{{item.images[0]}}" bindtap="detail" data-id="{{item.sku}}" lazy-load/>
+      <view class="save" bindtap="favorite" data-kind="look" data-id="{{look.id}}"><view class="symbol">{{look.liked?'♥':'♡'}}</view>{{look.liked?'已收藏':'整套收藏'}}</view>
+    </view>
+    <view wx:if="{{chooseBtn}}" class="primary" bindtap="choose" data-look="{{look.id}}">搭配选款</view>
+  </view>
+</template>
+<view class="app" style="--bar:{{top+bar}}px">
+  <view class="header" style="padding-top:{{top}}px;height:{{bar}}px">
+    <view wx:for="{{brands}}" wx:key="*this" class="{{brand===item?'active':''}}" bindtap="switchBrand" data-id="{{item}}">{{item}}</view>
+  </view>
+  <scroll-view scroll-y class="body" scroll-top="{{position}}" bindscroll="onScroll">
+    <view wx:if="{{stage==='loading'}}" class="empty">正在加载…</view>
+    <view wx:elif="{{stage==='error'}}" class="empty">{{message}}<view class="primary" bindtap="start">重试</view>
+      <navigator wx:if="{{administrator}}" class="staff-link" url="/pages/staff/index">管理后台</navigator>
+    </view>
+    <view wx:elif="{{stage==='invite'}}" class="form">
+      <view class="title">{{sandbox?'展厅体验 · 隔离测试':'受邀进入展厅'}}</view>
+      <view class="muted">一个邀请码仅供一个微信账号使用，验证后可浏览两个品牌。</view>
+      <input data-key="code" bindinput="registrationField" placeholder="邀请码" maxlength="12"/>
+      <block wx:if="{{!sandbox}}">
+        <input data-key="surname" bindinput="registrationField" placeholder="姓氏" maxlength="15"/>
+        <input data-key="city" bindinput="registrationField" placeholder="城市" maxlength="60"/>
+        <input data-key="phone" bindinput="registrationField" type="number" maxlength="11" placeholder="手机号码"/>
+        <picker range="{{kinds}}" bindchange="chooseKind"><view class="between">{{kind||'选择客户类型'}}<text>⌄</text></view></picker>
+      </block>
+      <checkbox-group data-key="agree" bindchange="registrationField"><label><checkbox value="yes" color="#171717"/>{{sandbox?'我同意使用微信身份验证测试资格，并保存本次测试的收藏和选款记录。商品与库存仅供测试。':'我同意档口使用以上信息核实客户身份和联系拿货，并记录近期浏览、收藏和选款，供档口管理员跟进需求。'}}</label></checkbox-group>
+      <view class="privacy" bindtap="privacy">资料使用说明与隐私保护指引</view>
+      <button bindtap="register" class="primary" loading="{{busy}}" disabled="{{busy}}">进入展厅</button>
+      <navigator wx:if="{{administrator}}" class="staff-link" url="/pages/staff/index">管理后台</navigator>
+    </view>
+    <view wx:else class="{{page==='首页'?'':'pad'}}">
+      <view wx:if="{{page!==tab}}" class="back {{page==='商品详情'?'detail-back':''}}" bindtap="back">〈　{{page}}</view>
+      <block wx:if="{{page==='首页'}}">
+        <view class="hero" bindtap="open" data-id="本周上新"><image mode="aspectFill" src="{{wave.hero}}"/><view>本周上新</view></view>
+        <view wx:if="{{fold.length}}" class="cover" bindtap="open" data-id="波段画册"><view class="fold"><image wx:for="{{fold}}" wx:key="id" mode="aspectFill" src="{{item.cover}}"/></view>{{wave.season}}第{{wave.number===1?'一':wave.number===2?'二':'三'}}波段</view>
+        <view class="pad">
+          <view class="title">周热销</view>
+          <scroll-view scroll-x class="filters"><view wx:for="{{categories}}" wx:key="*this" class="{{hotCat===item?'on':''}}" bindtap="category" data-key="hotCat" data-id="{{item}}">{{item}}</view></scroll-view>
+          <template is="cards" data="{{list:hot}}"/>
+          <view wx:if="{{!hot.length}}" class="empty">{{hotEmpty}}</view>
+          <view wx:if="{{scenes.length}}" class="title">场景搭配</view>
+          <view class="scene" wx:for="{{scenes}}" wx:key="id">
+            <image mode="aspectFill" src="{{item.photos[0]}}" bindtap="choose" data-look="{{item.id}}"/>
+            <view><image wx:for="{{item.items}}" wx:key="sku" mode="aspectFill" src="{{item.images[0]}}" bindtap="detail" data-id="{{item.sku}}"/></view>
+          </view>
+        </view>
+      </block>
+      <block wx:elif="{{page==='分类'}}">
+        <scroll-view scroll-x class="filters"><view wx:for="{{categories}}" wx:key="*this" class="{{cat===item?'on':''}}" bindtap="category" data-key="cat" data-id="{{item}}">{{item}}</view></scroll-view>
+        <input placeholder="按款号搜索" bindinput="search" value="{{search}}"/>
+        <template is="cards" data="{{list:results}}"/>
+        <view wx:if="{{!results.length}}" class="empty">没有找到该款</view>
+      </block>
+      <block wx:elif="{{page==='LOOK'||page==='波段画册'}}">
+        <scroll-view wx:if="{{waves.length>1}}" scroll-x class="filters"><view wx:for="{{waves}}" wx:key="id" class="{{wave.id===item.id?'on':''}}" data-id="{{item.id}}" bindtap="wave">{{item.season}} · {{item.number}}</view></scroll-view>
+        <template is="album" data="{{list:album}}"/>
+        <view wx:if="{{!album.length&&!singles.length}}" class="empty">这个波段暂无在售款</view>
+        <view wx:if="{{singles.length}}" class="title">波段单品</view><template is="cards" data="{{list:singles}}"/>
+      </block>
+      <block wx:elif="{{page==='本周上新'}}">
+        <scroll-view wx:if="{{weeks.length>1}}" scroll-x class="filters"><view wx:for="{{weeks}}" wx:key="id" class="{{activeWeek===item.id?'on':''}}" bindtap="week" data-id="{{item.id}}">{{item.label}}</view></scroll-view>
+        <template is="album" data="{{list:recent}}"/>
+        <view class="title">当周新款</view><template is="cards" data="{{list:fresh}}"/>
+        <view class="empty" wx:if="{{!fresh.length}}">该周暂无在售新款</view>
+      </block>
+      <block wx:elif="{{page==='商品详情'}}">
+        <view wx:if="{{missingPhotos[0]}}" class="large retry-image" catchtap="retryImages" aria-role="button">图片未加载，点此重试</view><image wx:else bindtap="zoomOriginal" binderror="imageFailed" data-sku="{{detail.sku}}" data-url="{{detail.images[0]}}" data-index="0" class="large" src="{{detail.images[0]}}" mode="aspectFit"/>
+        <view class="product-head"><view class="between"><text class="product-name">{{detail.name}}</text><text class="product-price">¥{{detail.price}}</text></view>
+          <view class="product-meta">{{detail.sku}}　·　{{detail.category}}　·　{{detail.date}} 上新</view>
+          <view class="product-options">{{detail.specs}}</view>
+          <view class="product-meta">{{detail.status}}　{{syncLabel}}</view>
+          <view wx:if="{{detail.selling}}" class="product-copy">{{detail.selling}}</view>
+        </view>
+        <view wx:if="{{photoState==='loading'}}" class="muted">正在加载本款原图…</view>
+        <view wx:if="{{photoState==='error'}}" class="outline" bindtap="retryPhotos">重新加载图片</view>
+        <view wx:if="{{related.length}}" class="title">同套搭配</view>
+        <template is="album" data="{{list:related,chooseBtn:true}}"/>
+        <view class="detail-heading"><view>商品详情</view><text>{{detail.imageCount || detail.images.length}} 张原图　·　点击放大</text></view>
+        <view class="long-images" wx:if="{{photoState==='ready'}}">
+          <block wx:for="{{detail.images}}" wx:key="*this">
+            <view wx:if="{{missingPhotos[index]}}" class="retry-image" bindtap="retryImages">图片加载失败，点此重试</view>
+            <image wx:else src="{{item}}" mode="widthFix" lazy-load data-index="{{index}}" data-url="{{item}}" data-sku="{{detail.sku}}" binderror="imageFailed" bindtap="zoomOriginal"/>
+          </block>
+        </view>
+        <view wx:elif="{{photoState==='error'}}" class="outline" bindtap="retryPhotos">重新加载商品详情</view>
+        <view class="detail-end">{{brand}}　/　{{detail.sku}}</view>
+      </block>
+      <block wx:elif="{{page==='搭配选款'}}">
+        <view class="muted">按需填写，同规格按本次填写更新。{{syncLabel}}</view>
+        <view wx:for="{{items}}" wx:key="sku" wx:for-index="i">
+          <view class="row"><image wx:if="{{item.images.length}}" src="{{item.images[0]}}" mode="aspectFill"/>{{item.sku}}　{{item.name}}</view>
+          <view wx:for="{{item.variants}}" wx:key="id" wx:for-index="j">
+            <view class="between spec">{{item.color}}　{{item.size==='均码'?'':item.size}}
+              <text>{{item.count?('现货 '+item.count+' 件'):item.status}}</text>
+              <input type="number" disabled="{{item.blocked||busy}}" placeholder="0" maxlength="4" value="{{item.qty}}" bindinput="inputQty" data-i="{{i}}" data-j="{{j}}"/>
+            </view>
+            <view wx:if="{{item.pendingRemoval}}" class="warn">本次填写未保存，其他款数量会保留。<text style="text-decoration:underline" data-id="{{item.id}}" bindtap="discardChange">取消本次填写</text></view>
+            <view wx:else class="warn">{{item.hint}}</view>
+          </view>
+        </view>
+      </block>
+      <block wx:elif="{{page==='选款单'}}">
+        <view class="title">{{brand}} 选款单</view><view class="muted">仅表达拿货意向，不锁库存。</view>
+        <view wx:for="{{cart}}" wx:key="id">
+          <view class="row"><image src="{{item.image}}" mode="aspectFill"/><view bindtap="choose" data-sku="{{item.sku}}">{{item.sku}}　{{item.color}}　{{item.size}}　× {{item.qty}}</view><view bindtap="remove" data-id="{{item.id}}">×</view></view>
+          <view class="warn">{{item.warning}}</view>
+        </view>
+        <view class="empty" wx:if="{{!cart.length}}">还没有选款</view>
+        <view wx:else class="primary" bindtap="receipt">生成 {{brand}} 报单图片</view>
+      </block>
+      <block wx:elif="{{page==='报单图片'}}">
+        <canvas id="receipt" type="2d" style="position:fixed;left:-2000px;width:300px;height:400px"/>
+        <block wx:if="{{preview && sheets.length>1}}">
+          <view class="sheet-nav">
+            <text bindtap="turnSheet" data-step="-1" class="{{sheet===0?'edge':''}}">上一页</text>
+            <text>第 {{sheet+1}} / {{sheets.length}} 页</text>
+            <text bindtap="turnSheet" data-step="1" class="{{sheet+1===sheets.length?'edge':''}}">下一页</text>
+          </view>
+          <view class="muted">同一张报单分 {{sheets.length}} 张图，请一起发给档口。整单合计在最后一页。</view>
+          <view class="primary" bindtap="saveImage">{{savedSheets?'继续保存剩余 '+(sheets.length-savedSheets)+' 张':'保存全部 '+sheets.length+' 张报单图片'}}</view>
+        </block>
+        <image wx:if="{{preview}}" src="{{preview}}" mode="widthFix" style="width:100%" show-menu-by-longpress/>
+        <view wx:if="{{preview && sheets.length<=1}}" class="primary" bindtap="saveImage">保存报单图片</view>
+        <view wx:elif="{{drawing}}" class="muted">正在生成报单图片…</view>
+        <view wx:elif="{{!preview}}" class="primary" bindtap="retryReport">重新生成图片</view>
+        <view class="muted">报单仅记录意向，请自行发给档口。库存以档口确认为准。</view>
+        <block wx:if="{{report.confirmation}}">
+          <text class="warn" selectable>{{report.confirmation}}</text>
+          <view class="primary" bindtap="copyText">复制微信确认文字</view>
+        </block>
+        <view wx:if="{{fromHistory}}" class="primary" bindtap="repeat">复选 · 同规格按历史数量更新</view>
+      </block>
+      <block wx:elif="{{page==='我的'}}">
+        <view class="filters"><view wx:for="{{mineTabs}}" wx:key="*this" class="{{mine===item?'on':''}}" data-id="{{item}}" bindtap="mine">{{item}}</view></view>
+        <template wx:if="{{mine==='整套收藏'}}" is="album" data="{{list:likedLooks,chooseBtn:true}}"/>
+        <block wx:elif="{{mine==='单品收藏'}}"><view wx:if="{{likedItems.length}}" class="primary" bindtap="choose">一起选款</view><template is="cards" data="{{list:likedItems}}"/></block>
+        <block wx:else><view class="row" wx:for="{{history}}" wx:key="id" data-id="{{item.id}}" bindtap="receipt">{{item.date}}　{{item.count}} 件　〉</view></block>
+        <view class="empty" wx:if="{{mine==='整套收藏'&&!likedLooks.length}}">在 LOOK 中收藏喜欢的整套穿搭</view>
+        <view class="empty" wx:if="{{mine==='单品收藏'&&!likedItems.length}}">点击商品上的爱心即可收藏</view>
+        <view class="empty" wx:if="{{mine==='历史选款单'&&!history.length}}">生成报单图片后会保存在这里</view>
+        <view class="privacy" bindtap="privacy">资料使用说明与隐私保护指引</view>
+        <navigator wx:if="{{administrator}}" class="staff-link" url="/pages/staff/index">管理后台</navigator>
+      </block>
+    </view>
+  </scroll-view>
+  <view wx:if="{{stage==='ready'&&page==='搭配选款'}}" class="dock"><view class="primary" bindtap="save">更新选款单</view></view>
+  <block wx:if="{{stage==='ready'&&page==='商品详情'}}">
+    <view class="product-dock">
+      <button class="download-open" bindtap="materials">下载素材</button>
+      <button class="select-spec" data-sku="{{detail.sku}}" bindtap="choose">选择颜色和尺码</button>
+    </view>
+    <block wx:if="{{materialsOpen}}">
+      <view class="material-mask" bindtap="hideMaterials"></view>
+      <view class="material-panel">
+        <view class="between"><view class="product-name">下载素材</view><view class="close-material" bindtap="hideMaterials" aria-label="关闭">×</view></view>
+        <view class="product-meta">{{detail.sku}}　·　共 {{detail.images.length}} 张　·　{{detail.images.length>8?'上下滑动选图':'点选所需图片'}}</view>
+        <scroll-view scroll-y class="material-scroll" scroll-top="{{materialTop}}" style="height:{{detail.images.length<=4?204:detail.images.length<=8?418:632}}rpx">
+        <view class="gallery">
+          <view class="pick" wx:for="{{detail.images}}" wx:key="*this" data-index="{{index}}" bindtap="toggleImage" aria-role="checkbox" aria-checked="{{checkedImages[index]}}" aria-label="选择第 {{index+1}} 张原图"><view wx:if="{{missingPhotos[index]}}" class="thumb retry-image" catchtap="retryImages" aria-role="button">重新加载</view><image wx:else binderror="imageFailed" data-sku="{{detail.sku}}" data-url="{{item}}" data-index="{{index}}" src="{{item}}" mode="aspectFill"/><view class="mark {{checkedImages[index]?'picked':''}}">{{checkedImages[index]?'✓':''}}</view></view>
+        </view>
+        </scroll-view>
+        <view class="material-actions">
+          <button class="download-open" bindtap="originals">保存已选 ({{downloads.length}})</button>
+          <button class="select-spec" bindtap="originals" data-id="all">保存全部原图 ({{detail.images.length}})</button>
+        </view>
+      </view>
+    </block>
+  </block>
+  <view class="nav" wx:if="{{stage==='ready'&&page!=='商品详情'}}">
+    <view wx:for="{{tabs}}" wx:key="*this" class="{{tab===item?'bold':''}}" bindtap="tab" data-id="{{item}}">
+      <image src="/icons/{{index}}{{tab===item?'-on':''}}.svg"/>{{item}}<text wx:if="{{index===3&&cart.length}}">{{cart.length}}</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,71 @@
+*{box-sizing:border-box}
+body{font:14px/1.6 Arial,"Microsoft YaHei",sans-serif;margin:0;color:#181818;background:#fafafa;min-width:940px}
+aside{background:#101010;color:white;position:fixed;inset:0 auto 0 0;width:206px;padding:35px 24px;display:flex;flex-direction:column}
+strong{font-size:27px;letter-spacing:-1px;line-height:1.2}
+small{color:#797979;font-size:13px}aside small{color:#aaa;letter-spacing:3px;margin-top:6px}
+nav{margin:54px -10px;display:grid;gap:5px}
+button,input,textarea,select{font:inherit;color:inherit;padding:9px 15px;background:white;border:1px solid #ddd;border-radius:3px}
+button{cursor:pointer;white-space:nowrap}
+button:disabled{opacity:.5;cursor:wait}
+button:hover{border-color:#191919}
+nav button,#account button{background:none;color:#bbb;text-align:left;border:0;letter-spacing:1px}
+nav button{padding:12px 15px}
+nav button:hover,nav .on{background:#292929;color:white}
+#account{margin-top:auto;color:#aaa;font-size:12px}
+#account button{padding-left:0;display:block}
+main{margin-left:206px;padding:0 4vw 60px}
+header,.bar,.line,.tools,.actions{display:flex;align-items:center;gap:10px}
+header,.bar,.line{justify-content:space-between}
+header{height:86px;border-bottom:1px solid #ddd}
+header button{border:0;background:none;font-size:18px;padding:0;color:#999}
+header button+button{border-left:1px solid #bbb;padding-left:20px;margin-left:10px;border-radius:0}
+header .on{font-weight:900;color:#111}
+.badge{padding:4px 10px;background:#e9eee7;color:#48563d;font-size:12px}
+.bar{margin:32px 0 24px}
+h1,h2,p{margin:0}
+h1{font-size:26px;line-height:1.4;margin-bottom:5px}
+h2{font-size:19px}
+.primary{background:#141414;color:white;border-color:#141414}
+.primary:hover{background:#383838}
+.warn{color:#a93f23}
+.tools{margin:15px 0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 16px}
+.tile{min-width:0;position:relative}
+.tile img,.pair img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#eee}
+.tile .line{margin-top:9px}
+.tile .line b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile button,.link{border:0;border-bottom:1px solid #999;padding:0;background:none;border-radius:0}
+.tile .badge{position:absolute;right:10px;top:10px;background:white;color:#333}
+.pair{display:flex;gap:4px}
+.pair img{flex:1;min-width:0;aspect-ratio:auto;height:26vw}
+.pair img:first-child{flex:1.65}
+.pair.triptych{aspect-ratio:1.62}
+.pair.triptych>img{height:auto;min-height:0;aspect-ratio:1}
+.detail-stack{display:grid;grid-template-rows:45% 1fr;gap:3px;flex:1;min-width:0}
+.detail-stack img{height:100%;min-height:0;aspect-ratio:auto}
+.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+table{border-collapse:collapse;background:white;width:100%;text-align:left}
+td,th{border-bottom:1px solid #eee;padding:16px}
+th{background:#efefef;color:#555;font-weight:400}
+dialog{border:0;width:650px;padding:28px;max-height:90vh;color:inherit}
+dialog::backdrop{background:#0007}
+dialog .bar{margin:0 0 20px}
+form{display:grid;gap:15px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block}
+label>input:not([type=checkbox]),label>textarea,label>select{display:block;width:100%;margin-top:4px}
+.actions{justify-content:flex-end;border-top:1px solid #ddd;padding-top:16px}
+.choice{display:flex;gap:12px;flex-wrap:wrap;max-height:240px;overflow:auto}
+.choice label{border:1px solid #ddd;padding:8px}
+.choice img{height:58px;max-width:80px;vertical-align:middle;margin:0 6px}
+.spec{display:grid;gap:6px;grid-template-columns:1fr 60px 1fr 1.3fr 36px;margin-bottom:5px}
+.spec>*{min-width:0;padding:6px}
+.spec input[type=color]{height:38px;width:100%}
+#toast:not(:empty){position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#181818;color:white;padding:12px 22px;z-index:10}
+.empty{padding:60px;text-align:center;color:#888}
+.login{max-width:390px;margin:18vh auto}
+.summary{padding:20px 0}
+.summary b{font-size:22px;margin-right:25px}
+@media(min-width:1600px){.tiles:not(.wide){grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+#stockAlerts{white-space:pre-line;background:#fff5e5;color:#714014;padding:10px 16px;line-height:1.6;font-size:14px}

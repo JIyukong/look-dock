@@ -1,0 +1,1 @@
+"""StallLook isolated local tests."""

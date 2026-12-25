@@ -1,9 +1,0 @@
-{
-  "navigationBarTitleText": "款式列表",
-  "enablePullDownRefresh": true,
-  "usingComponents": {
-    "product-card": "../../components/product-card/index",
-    "empty-state": "../../components/empty-state/index",
-    "load-more": "../../components/load-more/index"
-  }
-}

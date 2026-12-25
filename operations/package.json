@@ -1,0 +1,15 @@
+{
+  "name": "stall-operations",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "demo": "node demo.js"
+  },
+  "dependencies": {
+    "@cloudbase/js-sdk": "3.11.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.4",
+    "miniprogram-automator": "0.13.0"
+  }
+}

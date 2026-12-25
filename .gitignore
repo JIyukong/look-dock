@@ -1,46 +1,30 @@
-# 依赖与构建产物
-node_modules/
-miniprogram_npm/
-cloudfunctions/**/node_modules/
-**/node_modules/
-*.zip
-*.tar.gz
-
-# 本地私有配置与密钥
-project.private.config.json
-.env
+.venv/
+__pycache__/
+*.sqlite3*
+*.env
 .env.*
-!.env.example
+server/private/
+server/staticfiles/
+project.private.config.json
 *.pem
 *.key
+node_modules/
+*.log
+operations/dist/
+*-mapping.json
+*-snapshot.json
+erp/private/
+output/ide-local/
+output/staging/
+output/restore-drill/
+output/candidates/
+output/
+archive/
+*.xlsx
+*.xls
+*.zip
 *.p12
 *.pfx
-**/secrets.json
-**/credentials.json
-**/*credentials*.json
-
-# 一次性运维函数（含调用密钥，模板配置完成后删除）
-cloudfunctions/ops/
-
-# 客户/经营数据导出，禁止进入公开仓库
-**/*.csv
-**/*.xlsx
-**/*.xls
-**/*.jsonl
-**/customers-*.json
-**/orders-*.json
-
-# 内部操作记录、预览二维码与临时文件
-docs/下午人工操作清单.md
-.workbuddy/
-.tmp/
-tmp/
-preview-qr*.png
-lookdock-*qr*.png
-
-# 系统与编辑器
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
-*.log
+*.env.*
+*.local
+.playwright-cli/

@@ -1,0 +1,51 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const batch=require('../miniprogram/pages/staff/import')
+const {publication,display}=require('../cloudfunctions/stallShowroom/domain')
+const {draft,now,brand}=require('./fixture')
+const files=['Q1@10.jpg','Q1@2.png'].map(name=>({name,size:10}))
+const text='Q1\t长裤\t裤装\t99.95\t米白\t#eeeedd\tS,M,L'
+const args={text,brand,wave:'autumn',files,products:[]}
+test('录款前拦截大小写混用、空文件、重复序号和超量图片，保留款号前导零',()=>{
+  assert.throws(()=>batch({...args,text:text+'\n'+text.replace('Q1','q1')}),/大小写/)
+  assert.throws(()=>batch({...args,files:[...files,{name:'Q1@4.jpg',size:0}]}),/图片为空/)
+  assert.throws(()=>batch({...args,files:[...files,{name:'Q1@02.png',size:1}]}),/序号重复/)
+  assert.throws(()=>batch({...args,files:Array.from({length:25},(_,i)=>({name:'Q1@'+(i+1)+'.png',size:1}))}),/24 张/)
+  assert.equal(batch({...args,text:text.replace('Q1','00123'),files:[{name:'00123@1.png',size:1}]})[0].product.sku,'00123')
+})
+
+test('多规格批量录款，图片按序号排序，金额按分保存',()=>{
+  const result=batch({...args,text:text+'\n'+text.replace('米白','深咖').replace('#eeeedd','#443322')})
+  assert.equal(result[0].product.variants.length,6)
+  assert.equal(result[0].product.priceFen,9995)
+  assert.equal(result[0].files[0].name,'Q1@2.png')
+  assert.throws(()=>batch({...args,files:[]}),/缺少/)
+  assert.throws(()=>batch({...args,text:text+'\n'+text}),/重复/)
+  assert.throws(()=>batch({...args,products:[{sku:'Q1'}]}),/已有/)
+})
+test('50 款首发和整波段覆盖，验证同周单品和按套展示',()=>{
+  const d=draft()
+  const rows=Array.from({length:46},(_,i)=>text.replace('Q1','P'+i))
+  const groups=batch({...args,text:rows.join('\n'),files:rows.map((_,i)=>({name:'P'+i+'@1.jpg',size:500}))})
+  d.products.push(...groups.map(g=>({...g.product,images:[g.files[0].name]})))
+  const result=display(publication(brand,d,null,now),null,now)
+  assert.equal(result.products.length,50)
+  assert.equal(result.fresh.length,50)
+  assert.equal(new Set([...result.singles,...result.looks.flatMap(l=>l.skus)]).size,50)
+})
+
+test('单款允许24张，第25张在录款、保存和发布时均拦截',async()=>{
+  const {memory}=require('./fixture')
+  const {staffRequest}=require('../operations/actions')
+  const store=memory(),d=draft()
+  store.put('staff','admin',{uid:'owner',active:true})
+  const files=Array.from({length:24},(_,i)=>({name:'Q1@'+(i+1)+'.png',size:1}))
+  const save=version=>staffRequest(store,'owner',{brand,action:'save',draft:d,version},now)
+  assert.equal(batch({...args,files}).length,1)
+  d.products[0].images=files.map(f=>f.name)
+  publication(brand,d,null,now)
+  await save(0)
+  d.products[0].images=[...d.products[0].images,'25.png']
+  await assert.rejects(save(1),/24 张/)
+  assert.throws(()=>publication(brand,d,null,now),/24 张/)
+})
