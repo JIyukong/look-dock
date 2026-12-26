@@ -119,7 +119,7 @@ function supply(product, variant, stock, now, qty=0) {
 function display(catalog, stock, now) {
   const products=catalog.products.map(p=>({
     sku:p.sku,name:p.name,priceFen:p.priceFen,category:p.category,first:p.first,
-    wave:p.wave,images:p.images,selling:p.selling || '',
+    wave:p.wave,images:p.images,...(Number.isInteger(p.colorIndex)&&p.colorIndex>=0&&p.colorIndex<p.images.length?{colorIndex:p.colorIndex}:{}),selling:p.selling || '',
     variants:p.variants.map(v=>({id:v.id,color:v.color,size:v.size,hex:v.hex,...supply(p,v,stock,now)}))
   }))
   const freshness=stockState(stock,now)
