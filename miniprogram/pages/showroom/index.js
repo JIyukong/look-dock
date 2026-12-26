@@ -272,7 +272,8 @@ Page({
   },
   wave(e){this.present(dataOf(e).id)},
   detailData(detail){
-    if(this.gallery?.sku===detail.sku)detail={...detail,images:this.gallery.images}
+    if(this.gallery?.sku===detail.sku)detail={...detail,images:this.gallery.images,
+      colorIndex:this.gallery.colorIndex===undefined?detail.colorIndex:this.gallery.colorIndex}
     const date=new Date(detail.first+8*3600000).toISOString().slice(0,10)
     const related=this.looks.filter(l=>l.skus.includes(detail.sku))
     return {detail:{...detail,date},missingPhotos:[],photoState:detail.imageCount>detail.images.length?'loading':'ready',checkedImages:checkmarks(detail,this.data.downloads),

@@ -77,7 +77,10 @@ async function transact(store,identity,event,now=Date.now()) {
     if(action==='gallery'){
       const skus=event.skus
       check(Array.isArray(skus)&&skus.length>0&&skus.length<=5&&skus.every(k=>typeof k==='string'&&k.length<=40),'请选择 1 到 5 款')
-      const products=catalog.products.filter(p=>skus.includes(p.sku)).map(p=>({sku:p.sku,images:p.images.slice()}))
+      const products=catalog.products.filter(p=>skus.includes(p.sku)).map(p=>({
+        sku:p.sku,images:p.images.slice(),
+        colorIndex:Number.isInteger(p.colorIndex)&&p.colorIndex>=0&&p.colorIndex<p.images.length?p.colorIndex:null
+      }))
       if(event.view===true&&skus.length===1&&products.length){
         await touch()
         await record(tx,activity,{action:'view',kind:'item',id:skus[0]})
