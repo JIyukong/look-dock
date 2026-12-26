@@ -272,7 +272,8 @@ Page({
   },
   wave(e){this.present(dataOf(e).id)},
   detailData(detail){
-    if(this.gallery?.sku===detail.sku)detail={...detail,images:this.gallery.images}
+    if(this.gallery?.sku===detail.sku)detail={...detail,images:this.gallery.images,
+      colorIndex:this.gallery.colorIndex===undefined?detail.colorIndex:this.gallery.colorIndex}
     const date=new Date(detail.first+8*3600000).toISOString().slice(0,10)
     const related=this.looks.filter(l=>l.skus.includes(detail.sku))
     return {detail:{...detail,date},missingPhotos:[],photoState:detail.imageCount>detail.images.length?'loading':'ready',checkedImages:checkmarks(detail,this.data.downloads),
@@ -357,11 +358,20 @@ Page({
     return qty&&gap===null?'需档口确认':gap>0?(v.closed?'超出部分无法预订，请调整数量或联系档口':'预计 '+gap+' 件需预订，能否接单请微信确认'):''
   },
   inputQty(e){
+    this.changeQty(e,Number(e.detail.value))
+  },
+  stepQty(e){
+    const {i,j,step}=dataOf(e),v=this.data.items[i].variants[j]
+    const qty=(this.editing[v.id]?.qty??Number(v.qty))+Number(step)
+    this.changeQty(e,qty)
+  },
+  changeQty(e,qty){
     const {i,j}=dataOf(e),v=this.data.items[i].variants[j]
-    if(v.blocked||this.busy)return
-    const qty=Number(e.detail.value)
-    this.editing[v.id]={id:v.id,qty,look:this.data.origin}
-    this.setData({['items['+i+'].variants['+j+'].hint']:this.hint(v,qty)})
+    if(v.blocked||this.busy||!Number.isInteger(qty)||qty<0||qty>9999)return
+    if(!qty&&!this.data.cart.some(r=>r.id===v.id))delete this.editing[v.id]
+    else this.editing[v.id]={id:v.id,qty,look:this.data.origin}
+    const path='items['+i+'].variants['+j+']'
+    this.setData({[path+'.qty']:qty||'',[path+'.hint']:this.hint(v,qty)})
   },
   discardChange(e){
     if(this.busy)return

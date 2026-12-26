@@ -69,12 +69,28 @@ try:
         page.locator('dialog [value=W1]').check()
         click('更新草稿')
         expect(page.get_by_text('【下架】W0',exact=False)).to_have_count(0)
+        # A legacy product has no role selection until explicitly confirmed.
+        edit=page.locator('#products [data-action=product][data-id=W1]')
+        edit.click()
+        expect(page.locator('#roles input:checked')).to_have_count(0)
+        page.locator('#roles [name=cover]').nth(1).check()
+        page.locator('#roles [name=colorPhoto]').first.check()
+        chosen=page.locator('#roles img').nth(1).get_attribute('src')
+        click('保存草稿')
+        expect(page.locator('dialog')).not_to_be_visible()
+        edit.click()
+        expect(page.locator('#roles [name=cover]').first).to_be_checked()
+        expect(page.locator('#roles [name=colorPhoto]').nth(1)).to_be_checked()
+        expect(page.locator('#roles img').first).to_have_attribute('src',chosen)
+        click('关闭')
         click('新增商品')
         fill('sku','W888')
         fill('name','样衣')
         fill('price','169')
         fill('category','针织')
         page.locator('dialog [type=file]').set_input_files(str(root/'交互原型/assets/0.jpg'))
+        page.locator('#roles [name=cover]').check()
+        page.locator('#roles [name=colorPhoto]').check()
         page.locator('dialog [placeholder=颜色]').fill('白色')
         click('保存草稿')
         check('W888')
@@ -87,9 +103,20 @@ try:
         check('W888 / W1')
         click('预览发布')
         check('5 款')
-        expect(page.locator('.triptych .detail-stack img')).to_have_count(2)
-        frame=page.locator('.triptych').bounding_box()
-        assert abs(frame['width']/frame['height']-1.62)<0.04,frame
+        expect(page.locator('.triptych img')).to_have_count(3)
+        for photo in page.locator('.pair img').all():
+            frame=photo.bounding_box()
+            assert abs(frame['width']/frame['height']-.75)<.01,frame
+        sizes=page.evaluate("""async()=>{
+            const canvas=document.createElement('canvas')
+            canvas.width=1800
+            canvas.height=2400
+            const source=await new Promise(done=>canvas.toBlob(done,'image/jpeg',1))
+            const optimized=await mobilePhoto(new File([source],'photo.jpg',{type:source.type}))
+            const result=await createImageBitmap(optimized)
+            return [result.width,result.height,source.size,optimized.size]
+        }""")
+        assert sizes[:2]==[1536,2048] and sizes[3]<sizes[2],sizes
         shot('publish')
         click('确认发布')
         check('已发布')

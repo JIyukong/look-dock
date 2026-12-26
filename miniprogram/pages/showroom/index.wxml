@@ -2,7 +2,7 @@
   <view class="grid">
     <view class="card" wx:for="{{list}}" wx:key="sku">
       <view bindtap="detail" data-id="{{item.sku}}">
-        <view wx:if="{{item.missing}}" class="tile retry-image" catchtap="retryImages" aria-role="button">图片未加载，点此重试</view><image wx:else binderror="imageFailed" data-sku="{{item.sku}}" data-url="{{item.images[0]}}" data-index="0" class="tile" src="{{item.images[0]}}" mode="aspectFill" lazy-load/>
+        <view wx:if="{{item.missing}}" class="tile retry-image" catchtap="retryImages" aria-role="button">图片未加载，点此重试</view><image wx:else binderror="imageFailed" data-sku="{{item.sku}}" data-url="{{item.images[0]}}" data-index="0" class="tile" src="{{item.images[0]}}" mode="aspectFit" lazy-load/>
         <view class="info"><view class="bold">{{item.sku}}</view>¥{{item.price}}
           <view class="between"><view><text class="dot" wx:for="{{item.colors}}" wx:key="color" style="background:{{item.hex}}"></text></view>{{item.status}}</view>
         </view>
@@ -14,16 +14,11 @@
 <template name="album">
   <view wx:for="{{list}}" wx:key="id" wx:for-item="look">
     <view class="number">LOOK {{look.no}}</view>
-    <view class="spread {{look.photos.length===3?'triptych':''}}" bindtap="choose" data-look="{{look.id}}">
-      <image mode="aspectFill" src="{{look.photos[0]}}" lazy-load/>
-      <image wx:if="{{look.photos.length===2}}" mode="aspectFill" src="{{look.photos[1]}}" lazy-load/>
-      <view wx:elif="{{look.photos.length===3}}" class="detail-stack">
-        <image mode="aspectFill" src="{{look.photos[1]}}" lazy-load/>
-        <image mode="aspectFill" src="{{look.photos[2]}}" lazy-load/>
-      </view>
+    <view class="spread count-{{look.photos.length}} rhythm-{{index%3}}" bindtap="choose" data-look="{{look.id}}">
+      <image wx:for="{{look.photos}}" wx:key="index" mode="aspectFit" src="{{item}}" lazy-load/>
     </view>
     <view class="strip">
-      <image wx:for="{{look.items}}" wx:key="sku" mode="aspectFill" src="{{item.images[0]}}" bindtap="detail" data-id="{{item.sku}}" lazy-load/>
+      <image wx:for="{{look.items}}" wx:key="sku" mode="aspectFit" src="{{item.images[0]}}" bindtap="detail" data-id="{{item.sku}}" lazy-load/>
       <view class="save" bindtap="favorite" data-kind="look" data-id="{{look.id}}"><view class="symbol">{{look.liked?'♥':'♡'}}</view>{{look.liked?'已收藏':'整套收藏'}}</view>
     </view>
     <view wx:if="{{chooseBtn}}" class="primary" bindtap="choose" data-look="{{look.id}}">搭配选款</view>
@@ -56,8 +51,8 @@
     <view wx:else class="{{page==='首页'?'':'pad'}}">
       <view wx:if="{{page!==tab}}" class="back {{page==='商品详情'?'detail-back':''}}" bindtap="back">〈　{{page}}</view>
       <block wx:if="{{page==='首页'}}">
-        <view class="hero" bindtap="open" data-id="本周上新"><image mode="aspectFill" src="{{wave.hero}}"/><view>本周上新</view></view>
-        <view wx:if="{{fold.length}}" class="cover" bindtap="open" data-id="波段画册"><view class="fold"><image wx:for="{{fold}}" wx:key="id" mode="aspectFill" src="{{item.cover}}"/></view>{{wave.season}}第{{wave.number===1?'一':wave.number===2?'二':'三'}}波段</view>
+        <view class="hero" bindtap="open" data-id="本周上新"><image mode="aspectFit" src="{{wave.hero}}"/><view>本周上新</view></view>
+        <view wx:if="{{fold.length}}" class="cover" bindtap="open" data-id="波段画册"><view class="fold"><image wx:for="{{fold}}" wx:key="id" mode="aspectFit" src="{{item.cover}}"/></view>{{wave.season}}第{{wave.number===1?'一':wave.number===2?'二':'三'}}波段</view>
         <view class="pad">
           <view class="title">周热销</view>
           <scroll-view scroll-x class="filters"><view wx:for="{{categories}}" wx:key="*this" class="{{hotCat===item?'on':''}}" bindtap="category" data-key="hotCat" data-id="{{item}}">{{item}}</view></scroll-view>
@@ -65,8 +60,8 @@
           <view wx:if="{{!hot.length}}" class="empty">{{hotEmpty}}</view>
           <view wx:if="{{scenes.length}}" class="title">场景搭配</view>
           <view class="scene" wx:for="{{scenes}}" wx:key="id">
-            <image mode="aspectFill" src="{{item.photos[0]}}" bindtap="choose" data-look="{{item.id}}"/>
-            <view><image wx:for="{{item.items}}" wx:key="sku" mode="aspectFill" src="{{item.images[0]}}" bindtap="detail" data-id="{{item.sku}}"/></view>
+            <image mode="aspectFit" src="{{item.photos[0]}}" bindtap="choose" data-look="{{item.id}}"/>
+            <view><image wx:for="{{item.items}}" wx:key="sku" mode="aspectFit" src="{{item.images[0]}}" bindtap="detail" data-id="{{item.sku}}"/></view>
           </view>
         </view>
       </block>
@@ -103,6 +98,7 @@
         <view class="detail-heading"><view>商品详情</view><text>{{detail.imageCount || detail.images.length}} 张原图　·　点击放大</text></view>
         <view class="long-images" wx:if="{{photoState==='ready'}}">
           <block wx:for="{{detail.images}}" wx:key="*this">
+            <view class="color-label" wx:if="{{detail.colorIndex===index}}">齐色图</view>
             <view wx:if="{{missingPhotos[index]}}" class="retry-image" bindtap="retryImages">图片加载失败，点此重试</view>
             <image wx:else src="{{item}}" mode="widthFix" lazy-load data-index="{{index}}" data-url="{{item}}" data-sku="{{detail.sku}}" binderror="imageFailed" bindtap="zoomOriginal"/>
           </block>
@@ -111,13 +107,17 @@
         <view class="detail-end">{{brand}}　/　{{detail.sku}}</view>
       </block>
       <block wx:elif="{{page==='搭配选款'}}">
-        <view class="muted">按需填写，同规格按本次填写更新。{{syncLabel}}</view>
+        <view class="muted">只选需要的颜色和尺码，其余留空。已选数量改为 0 可移除。{{syncLabel}}</view>
         <view wx:for="{{items}}" wx:key="sku" wx:for-index="i">
-          <view class="row"><image wx:if="{{item.images.length}}" src="{{item.images[0]}}" mode="aspectFill"/>{{item.sku}}　{{item.name}}</view>
+          <view class="row"><image wx:if="{{item.images.length}}" src="{{item.images[0]}}" mode="aspectFit"/>{{item.sku}}　{{item.name}}</view>
           <view wx:for="{{item.variants}}" wx:key="id" wx:for-index="j">
             <view class="between spec">{{item.color}}　{{item.size==='均码'?'':item.size}}
               <text>{{item.count?('现货 '+item.count+' 件'):item.status}}</text>
-              <input type="number" disabled="{{item.blocked||busy}}" placeholder="0" maxlength="4" value="{{item.qty}}" bindinput="inputQty" data-i="{{i}}" data-j="{{j}}"/>
+              <view class="qty-control">
+                <button disabled="{{item.blocked||busy||!item.qty}}" data-step="-1" data-i="{{i}}" data-j="{{j}}" bindtap="stepQty" aria-label="减少一件">−</button>
+                <input type="number" disabled="{{item.blocked||busy}}" placeholder="0" maxlength="4" value="{{item.qty}}" bindinput="inputQty" confirm-type="done" data-i="{{i}}" data-j="{{j}}"/>
+                <button disabled="{{item.blocked||busy||item.qty>=9999}}" data-step="1" data-i="{{i}}" data-j="{{j}}" bindtap="stepQty" aria-label="增加一件">＋</button>
+              </view>
             </view>
             <view wx:if="{{item.pendingRemoval}}" class="warn">本次填写未保存，其他款数量会保留。<text style="text-decoration:underline" data-id="{{item.id}}" bindtap="discardChange">取消本次填写</text></view>
             <view wx:else class="warn">{{item.hint}}</view>
@@ -127,7 +127,7 @@
       <block wx:elif="{{page==='选款单'}}">
         <view class="title">{{brand}} 选款单</view><view class="muted">仅表达拿货意向，不锁库存。</view>
         <view wx:for="{{cart}}" wx:key="id">
-          <view class="row"><image src="{{item.image}}" mode="aspectFill"/><view bindtap="choose" data-sku="{{item.sku}}">{{item.sku}}　{{item.color}}　{{item.size}}　× {{item.qty}}</view><view bindtap="remove" data-id="{{item.id}}">×</view></view>
+          <view class="row"><image src="{{item.image}}" mode="aspectFit"/><view bindtap="choose" data-sku="{{item.sku}}">{{item.sku}}　{{item.color}}　{{item.size}}　× {{item.qty}}</view><view bindtap="remove" data-id="{{item.id}}">×</view></view>
           <view class="warn">{{item.warning}}</view>
         </view>
         <view class="empty" wx:if="{{!cart.length}}">还没有选款</view>
@@ -181,7 +181,7 @@
         <view class="product-meta">{{detail.sku}}　·　共 {{detail.images.length}} 张　·　{{detail.images.length>8?'上下滑动选图':'点选所需图片'}}</view>
         <scroll-view scroll-y class="material-scroll" scroll-top="{{materialTop}}" style="height:{{detail.images.length<=4?204:detail.images.length<=8?418:632}}rpx">
         <view class="gallery">
-          <view class="pick" wx:for="{{detail.images}}" wx:key="*this" data-index="{{index}}" bindtap="toggleImage" aria-role="checkbox" aria-checked="{{checkedImages[index]}}" aria-label="选择第 {{index+1}} 张原图"><view wx:if="{{missingPhotos[index]}}" class="thumb retry-image" catchtap="retryImages" aria-role="button">重新加载</view><image wx:else binderror="imageFailed" data-sku="{{detail.sku}}" data-url="{{item}}" data-index="{{index}}" src="{{item}}" mode="aspectFill"/><view class="mark {{checkedImages[index]?'picked':''}}">{{checkedImages[index]?'✓':''}}</view></view>
+          <view class="pick" wx:for="{{detail.images}}" wx:key="*this" data-index="{{index}}" bindtap="toggleImage" aria-role="checkbox" aria-checked="{{checkedImages[index]}}" aria-label="选择第 {{index+1}} 张原图"><view wx:if="{{missingPhotos[index]}}" class="thumb retry-image" catchtap="retryImages" aria-role="button">重新加载</view><image wx:else binderror="imageFailed" data-sku="{{detail.sku}}" data-url="{{item}}" data-index="{{index}}" src="{{item}}" mode="aspectFit"/><view class="mark {{checkedImages[index]?'picked':''}}">{{checkedImages[index]?'✓':''}}</view></view>
         </view>
         </scroll-view>
         <view class="material-actions">

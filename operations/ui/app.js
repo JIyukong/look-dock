@@ -136,8 +136,8 @@ function listProducts(search=''){
     (p.offline?'【下架】':'')+escape(p.sku)+'　'+escape(p.name)+'</b>'+btn('编辑','product',p.sku)+'</div><small>¥'+p.priceFen/100+'　·　'+p.variants.length+' 个规格</small></article>').join('')||empty('暂无商品')
 }
 function lookTiles(looks,edit){
-  return '<div class="tiles wide">'+looks.map((l,i)=>'<article class="tile"><div class="pair'+(l.photos.length===3?' triptych':'')+'">'+
-    (l.photos.length===3?img(l.photos[0])+'<div class="detail-stack">'+l.photos.slice(1).map(img).join('')+'</div>':l.photos.map(img).join(''))+
+  return '<div class="tiles wide">'+looks.map((l,i)=>'<article class="tile"><div class="pair'+(l.photos.length===3?' triptych '+['left','right','trio'][i%3]:'')+'">'+
+    l.photos.map(img).join('')+
     '</div><div class="line"><b>LOOK '+String(i+1).padStart(2,'0')+'</b>'+(edit?btn('编辑','look',l.id):'')+'</div><small>'+escape(l.skus.join(' / '))+'</small></article>').join('')+'</div>'
 }
 async function render(){
@@ -210,6 +210,24 @@ async function clients(offset){
       (c.active?'已准入':'已撤权')+'</td><td>'+btn('查看','customer',c.id)+'</td></tr>').join('')+'</tbody></table><div class="tools">'+
     (offset?btn('上一页','clients',offset-50):'')+(more?btn('下一页','clients',offset+50):'')+'</div>'
 }
+// Decode sequentially, before either upload route. Never enlarge or replace a smaller source.
+async function mobilePhoto(file){
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type))return file
+  const bitmap=await createImageBitmap(file)
+  try{
+    const scale=Math.min(1,2048/Math.max(bitmap.width,bitmap.height))
+    if(scale===1&&file.size<350*1024)return file
+    const canvas=document.createElement('canvas')
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale))
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale))
+    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height)
+    const jpeg=file.type==='image/jpeg'
+    const data=await new Promise(resolve=>canvas.toBlob(resolve,jpeg?'image/jpeg':'image/webp',0.9))
+    if(!data||data.size>=file.size)return file
+    const ext={'image/jpeg':'jpg','image/webp':'webp','image/png':'png'}[data.type]
+    return new File([data],file.name.replace(/\.[^.]+$/,'')+'.'+ext,{type:data.type})
+  }finally{bitmap.close()}
+}
 async function upload(form,previous=[],max=24){
   const selected=form.getAll('files').filter(f=>f.size)
   if(!selected.length){
@@ -218,7 +236,7 @@ async function upload(form,previous=[],max=24){
   }
   if(selected.length>max)throw Error('最多选择 '+max+' 张图片')
   const result=[]
-  for(const file of selected)result.push(await gateway.upload(brand,file))
+  for(const file of selected)result.push(await gateway.upload(brand,await mobilePhoto(file)))
   return result
 }
 const waves=current=>'<label>所属波段<select name="wave" required>'+options(draft.waves.map(w=>[w.id,w.season+' · '+w.number]),current||draft.current)+'</select></label>'
@@ -289,7 +307,7 @@ function batch(){
             const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
             const key=brand+'/'+Array.from(new Uint8Array(bytes)).join(',')
             if(!uploaded.has(key)){
-              const id=await gateway.upload(brand,file)
+              const id=await gateway.upload(brand,await mobilePhoto(file))
               if(!id)throw Error('上传结果未确认')
               uploaded.set(key,id)
             }
@@ -361,7 +379,7 @@ function product(id){
   modal(id?'编辑商品':'新增商品','<div class="fields">'+field('款号','sku',id,'text',id?'readonly':'required pattern="[A-Za-z0-9][A-Za-z0-9_\\-]{0,39}"')+
     field('品名','name',p.name)+field('品类','category',p.category)+field('批发价（元）','price',p.priceFen?p.priceFen/100:'','number','required step="0.01" min="0.01"')+
     waves(p.wave)+'<label>缺货处理<select name="policy">'+options(policies,p.policy)+'</select></label></div>'+field('卖点','selling',p.selling,'text','maxlength="200"')+
-    files(id?'替换整款图片（留空保留原图）':'商品原图，最多 24 张')+'<div class="line">颜色、色点、尺码、预订处理'+btn('增加规格','addSpec')+'</div><div id="specs">'+
+    files(id?'替换整款图片（留空保留原图）':'商品原图，最多 24 张')+'<p>分别指定封面和齐色图，可用同一张。封面排在首位，齐色图优先展示。新上传照片会优化体积，请自行保留原文件。</p><div id="roles"></div><div class="line">颜色、色点、尺码、预订处理'+btn('增加规格','addSpec')+'</div><div id="specs">'+
     p.variants.map(spec).join('')+'</div>'+(id?btn('移除商品资料','removeProduct',id,'warn'):''),async form=>{
       const sku=form.get('sku').trim()
       if(!id&&draft.products.some(q=>q.sku===sku))throw Error('款号已存在')
@@ -372,10 +390,41 @@ function product(id){
       })
       if(!variants.length||new Set(variants.map(v=>JSON.stringify([v.color,v.size]))).size!==variants.length)throw Error('请核对规格，不能重复或留空')
       const next=structuredClone(draft)
-      replace(next.products,'sku',{...p,sku,brand,variants,priceFen:Math.round(Number(form.get('price'))*100),images:await upload(form,p.images),
+      const count=form.getAll('files').filter(f=>f.size).length||p.images?.length||0
+      const [cover,color]=['cover','colorPhoto'].map(key=>form.has(key)?Number(form.get(key)):-1)
+      if(![cover,color].every(n=>Number.isInteger(n)&&n>=0&&n<count))throw Error('请指定封面图和齐色图')
+      const source=await upload(form,p.images)
+      const order=[...new Set([cover,color,...source.keys()])]
+      const images=order.map(n=>source[n])
+      replace(next.products,'sku',{...p,sku,brand,variants,priceFen:Math.round(Number(form.get('price'))*100),images,colorIndex:order.indexOf(color),
         wave:form.get('wave'),policy:form.get('policy'),name:form.get('name'),selling:form.get('selling'),category:form.get('category')})
       await save(next)
     })
+  const picker=dialog.querySelector('[name=files]'),roles=$('#roles')
+  function showRoles(){
+    const selected=Array.from(picker.files)
+    const photos=selected.length?selected:p.images||[]
+    const known=!selected.length&&Number.isInteger(p.colorIndex)
+    roles.replaceChildren()
+    if(photos.length>24){roles.textContent='每款最多 24 张，请重新选择';return}
+    photos.forEach((photo,i)=>{
+      const card=document.createElement('div')
+      const radio=(name,title,checked)=>'<label><input type="radio" required name="'+name+'" value="'+i+'" '+(checked?'checked':'')+'>'+title+'</label>'
+      card.innerHTML=(selected.length?'<canvas width="180" height="240"></canvas>':img(photo))+
+        radio('cover','封面图',known&&i===0)+radio('colorPhoto','齐色图',known&&p.colorIndex===i)
+      roles.append(card)
+      if(selected.length){
+        const canvas=card.querySelector('canvas')
+        createImageBitmap(photo,{resizeWidth:180}).then(pic=>{
+          const k=Math.min(180/pic.width,240/pic.height)
+          canvas.getContext('2d').drawImage(pic,(180-pic.width*k)/2,(240-pic.height*k)/2,pic.width*k,pic.height*k)
+          pic.close()
+        }).catch(()=>{card.textContent='图片无法读取，请重新选择'})
+      }
+    })
+  }
+  picker.onchange=showRoles
+  showRoles()
 }
 function wave(id){
   const w=draft.waves.find(w=>w.id===id)||{}

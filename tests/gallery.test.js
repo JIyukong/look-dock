@@ -14,6 +14,7 @@ test('50 款各 10 图，列表只签首图和画册图，按款获取原图且�
     d.products.push({...d.products[1],sku,variants:[{...d.products[1].variants[0],id:sku}]})
   }
   for(const p of d.products)p.images=Array.from({length:10},(_,i)=>prefix+brand+'/'+p.sku+'-'+i+'.jpg')
+  d.products.find(p=>p.sku==='C49').colorIndex=1
   const publish=()=>store.put('catalog',brand,publication(brand,d,null,now))
   publish()
   const call=(action,opts)=>handle(store,'one',{brand,action,...opts},now)
@@ -32,7 +33,13 @@ test('50 款各 10 图，列表只签首图和画册图，按款获取原图且�
   assert.ok(after.products.every(p=>p.images.length===1&&p.imageCount===10))
   assert.ok(JSON.stringify(after).length<JSON.stringify(before).length/2)
   const gallery=async skus=>sign(cloud,'gallery',await call('gallery',{skus,view:true}),prefix)
-  assert.equal((await gallery(['C49']))[0].images.length,10)
+  assert.equal(after.products.find(p=>p.sku==='C49').colorIndex,1)
+  // Reassign color photo without changing the cover or number of files.
+  d.products.find(p=>p.sku==='C49').colorIndex=0
+  publish()
+  const [latest]=await gallery(['C49'])
+  assert.equal(latest.images.length,10)
+  assert.equal(latest.colorIndex,0)
   assert.deepEqual(await gallery(['A001','cloud://other/secret']),[])
   await assert.rejects(gallery(d.products.slice(0,6).map(p=>p.sku)),/1 到 5/)
   d.products.pop()
